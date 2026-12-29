@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>账号充值 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}</style>
+</head>
+<body class="pear-container">
+<div class="layui-row layui-col-space15">
+  <div class="layui-col-md7">
+    <div class="layui-card">
+      <div class="layui-card-header">在线充值</div>
+      <div class="layui-card-body">
+        <div class="layui-elem-quote">当前余额：<span style="color:#ff5722;font-weight:bold;font-size:22px">￥ {$user.balance}</span></div>
+        <div class="layui-form-item" style="margin-top:20px">
+          <label class="layui-form-label w-auto">充值金额</label>
+          <div class="layui-input-block">
+            <div style="display:flex;gap:10px;flex-wrap:wrap" id="rcAmounts">
+              <div class="amt" data-v="10" style="padding:14px 26px;border:1px solid #e6e6e6;border-radius:8px;cursor:pointer;text-align:center">¥10</div>
+              <div class="amt on" data-v="50" style="padding:14px 26px;border:1px solid #2d8cf0;border-radius:8px;cursor:pointer;text-align:center;color:#2d8cf0;background:#ecf5ff">¥50</div>
+              <div class="amt" data-v="100" style="padding:14px 26px;border:1px solid #e6e6e6;border-radius:8px;cursor:pointer;text-align:center">¥100</div>
+              <div class="amt" data-v="200" style="padding:14px 26px;border:1px solid #e6e6e6;border-radius:8px;cursor:pointer;text-align:center">¥200</div>
+              <div class="amt-custom" style="display:flex;align-items:center;border:1px dashed #dcdfe6;border-radius:8px;padding:0 12px;color:#999">
+                <span>¥</span>
+                <input type="number" id="customAmt" min="1" max="99999" step="0.01" placeholder="自定义金额"
+                  style="width:90px;border:none;outline:none;background:transparent;color:#333;font-size:14px;padding:14px 0">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="layui-form-item">
+          <label class="layui-form-label w-auto">支付方式</label>
+          <div class="layui-input-block">
+            <div style="display:flex;gap:10px" id="rcWays">
+              {if $payAlipayOn}
+              <div class="way on" data-pay="alipay" style="flex:1;padding:14px;border:1px solid #2d8cf0;border-radius:8px;text-align:center;color:#2d8cf0;background:#ecf5ff;cursor:pointer">支付宝</div>
+              {/if}
+              {if $payWechatOn}
+              <div class="way" data-pay="wechat" style="flex:1;padding:14px;border:1px solid #e6e6e6;border-radius:8px;text-align:center;color:#666;cursor:pointer">微信支付</div>
+              {/if}
+              <div class="way" data-pay="manual" style="flex:1;padding:14px;border:1px solid #e6e6e6;border-radius:8px;text-align:center;color:#666;cursor:pointer">手动转账</div>
+            </div>
+          </div>
+        </div>
+        <div class="layui-form-item">
+          <div class="layui-input-block">
+            <button class="pear-btn pear-btn-primary" style="width:100%" id="btnRecharge">确认支付</button>
+          </div>
+        </div>
+        <div style="color:#999;font-size:12px;margin-top:6px">充值到账后可用于按次扣费接口调用。手动转账请先联系管理员获取收款账号。</div>
+      </div>
+    </div>
+    <div class="layui-card">
+      <div class="layui-card-header">卡密充值</div>
+      <div class="layui-card-body">
+        <div class="layui-form-item" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="layui-input-inline" style="flex:1;min-width:220px;max-width:300px;margin:0">
+            <input type="text" id="cardKey" class="layui-input" placeholder="输入卡密">
+          </div>
+          <button class="pear-btn" id="btnCard" style="white-space:nowrap">确认充值</button>
+        </div>
+        <div style="color:#999;font-size:12px">输入充值卡密即可到账，卡密请联系管理员获取</div>
+      </div>
+    </div>
+  </div>
+  <div class="layui-col-md5">
+    <div class="layui-card">
+      <div class="layui-card-header">充值说明</div>
+      <div class="layui-card-body">
+        <div class="layui-elem-quote" style="font-size:13px">
+          <p>1. 充值金额仅用于平台消费，不支持提现</p>
+          <p style="margin-top:6px">2. 如发现充值未到账，请联系管理员核实，进行补款</p>
+          <p style="margin-top:6px">3. 如点击充值后未跳转支付页面，请刷新本页面重新操作即可</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+<script>
+(function(){
+    var curAmt = 50;
+    var firstWay = document.querySelector('#rcWays .way');
+    var curPay = firstWay ? firstWay.getAttribute('data-pay') : 'manual';
+    if(firstWay){
+        firstWay.style.border='1px solid #2d8cf0'; firstWay.style.color='#2d8cf0'; firstWay.style.background='#ecf5ff';
+    }
+    var customEl = document.getElementById('customAmt');
+    function clearAmtOn(){
+        Array.prototype.forEach.call(document.querySelectorAll('#rcAmounts .amt'), function(x){
+            x.style.border='1px solid #e6e6e6'; x.style.color='#333'; x.style.background='#fff';
+        });
+        if(customEl){ customEl.closest('.amt-custom').style.border='1px dashed #dcdfe6'; customEl.closest('.amt-custom').style.color='#999'; }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#rcAmounts .amt'), function(a){
+        a.addEventListener('click', function(){
+            curAmt = parseFloat(a.getAttribute('data-v'));
+            Array.prototype.forEach.call(document.querySelectorAll('#rcAmounts .amt'), function(x){
+                if(x!==a){ x.style.border='1px solid #e6e6e6'; x.style.color='#333'; x.style.background='#fff'; }
+                else { x.style.border='1px solid #2d8cf0'; x.style.color='#2d8cf0'; x.style.background='#ecf5ff'; }
+            });
+            if(customEl){ customEl.value=''; customEl.closest('.amt-custom').style.border='1px dashed #dcdfe6'; customEl.closest('.amt-custom').style.color='#999'; }
+        });
+    });
+    if(customEl){
+        customEl.addEventListener('input', function(){
+            var v = parseFloat(customEl.value);
+            if(!isNaN(v) && v > 0){
+                curAmt = v;
+                clearAmtOn();
+                customEl.closest('.amt-custom').style.border='1px solid #2d8cf0';
+                customEl.closest('.amt-custom').style.color='#2d8cf0';
+            }
+        });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#rcWays .way'), function(w){
+        w.addEventListener('click', function(){
+            curPay = w.getAttribute('data-pay');
+            Array.prototype.forEach.call(document.querySelectorAll('#rcWays .way'), function(x){
+                if(x!==w){ x.style.border='1px solid #e6e6e6'; x.style.color='#666'; x.style.background='#fff'; }
+                else { x.style.border='1px solid #2d8cf0'; x.style.color='#2d8cf0'; x.style.background='#ecf5ff'; }
+            });
+        });
+    });
+    document.getElementById('btnRecharge').addEventListener('click', function(){
+        if(!(curAmt >= 1)){ layui.layer.msg('充值金额至少 1 元'); return; }
+        if(!/^\d+(\.\d{1,2})?$/.test(String(curAmt))){ layui.layer.msg('金额最多保留2位小数'); return; }
+        var fd = new FormData();
+        fd.append('action','recharge'); fd.append('amount', curAmt.toFixed(2)); fd.append('pay_type', curPay);
+        fetch('/user/api', {method:'POST', body:fd}).then(function(r){return r.json()}).then(function(d){
+            if(d.code===1){ location.href = d.url; } else { layui.layer.msg(d.msg); }
+        });
+    });
+    document.getElementById('btnCard').addEventListener('click', function(){
+        var key = document.getElementById('cardKey').value.trim();
+        if(!key){ layui.layer.msg('请输入卡密'); return; }
+        var fd = new FormData();
+        fd.append('action','cardRecharge'); fd.append('card_key', key);
+        fetch('/user/api', {method:'POST', body:fd}).then(function(r){return r.json()}).then(function(d){
+            if(d.code===1){
+                layui.layer.msg(d.msg, {icon:1});
+                setTimeout(function(){ location.reload(); }, 1000);
+            } else {
+                layui.layer.msg(d.msg);
+            }
+        });
+    });
+})();
+</script>
+</body>
+</html>

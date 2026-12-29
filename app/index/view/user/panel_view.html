@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>工作台 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/admin/css/other/console1.css">
+<link rel="stylesheet" href="/static/qike/admin/css/other/console2.css">
+<link rel="stylesheet" href="/static/qike/admin/css/other/person.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style>
+.user-info-head { transition: transform 0.3s ease; }
+/* 覆盖 person.css 的 110x110 固定尺寸，避免头像变小后留下大片空白 */
+.user-info-head{width:auto!important;height:auto!important;line-height:normal!important;
+  border-radius:0!important;overflow:visible!important;display:block!important;margin:0 0 6px!important}
+.user-info-head img:hover { transform: scale(1.05); }
+.layui-input-sm { height: 32px; line-height: 32px; }
+.layui-btn-xs i { margin-right: 3px; }
+/* ===== 欢迎横幅 ===== */
+.welcome-banner{background:linear-gradient(135deg,#2d8cf0 0%,#17C19D 100%);border-radius:8px;color:#fff;padding:20px 26px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;box-shadow:0 4px 14px rgba(45,140,240,.25)}
+.welcome-banner .wb-title{font-size:22px;font-weight:700}
+.welcome-banner .wb-sub{font-size:13px;opacity:.9;margin-top:8px}
+.welcome-banner .wb-badge{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);color:#fff;padding:6px 18px;border-radius:20px;font-size:13px}
+/* ===== 统计卡（大字+小字） ===== */
+.stat-card{position:relative;overflow:hidden}
+.stat-card .layui-card-header{font-size:14px;color:#666;padding:12px 16px 6px}
+.stat-card .layui-card-body{padding:8px 16px 16px}
+.stat-main{font-size:clamp(24px,2.2vw,34px);font-weight:700;color:#28333e;line-height:1.25;font-family:"Helvetica Neue",Arial,sans-serif}
+.stat-sub{font-size:12px;color:#999;margin-top:6px}
+.stat-icon{position:absolute;right:-6px;bottom:-6px;font-size:80px;opacity:.08;color:#2d8cf0}
+.stat-card.c2 .stat-icon{color:#C0D043}
+.stat-card.c3 .stat-icon{color:#ff5722}
+.stat-card.c4 .stat-icon{color:#16a085}
+/* ===== 近7日趋势柱状图 ===== */
+.bar-chart{display:flex;align-items:flex-end;justify-content:space-between;height:170px;padding:16px 8px 0;border-bottom:1px solid #f2f2f2}
+.bar-col{flex:1;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;padding:0 4px}
+.bar-num{font-size:11px;color:#666;margin-bottom:6px;height:15px}
+.bar{width:60%;max-width:26px;background:linear-gradient(180deg,#2d8cf0,#7ab8f7);border-radius:4px 4px 0 0;min-height:2px;transition:height .3s}
+.bar-col.today .bar{background:linear-gradient(180deg,#ff5722,#ff8a5c)}
+.bar-date{font-size:11px;color:#999;margin-top:8px}
+.bar-col.today .bar-date{color:#ff5722;font-weight:600}
+.bar-sum{font-size:11px;color:#c0c4cc;margin-top:2px}
+/* ===== 接口排行 ===== */
+.rank-row{display:flex;align-items:center;padding:9px 0;border-bottom:1px dashed #f2f2f2}
+.rank-row:last-child{border-bottom:none}
+.rank-no{width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:#eef0f2;color:#666;font-size:12px;font-weight:700;margin-right:10px;flex:none}
+.rank-no.r1{background:#ff5722;color:#fff}
+.rank-no.r2{background:#ff9800;color:#fff}
+.rank-no.r3{background:#ffc107;color:#fff}
+.rank-title{flex:1;font-size:13px;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rank-bar-bg{width:110px;height:8px;background:#f0f0f0;border-radius:4px;margin:0 10px;overflow:hidden;flex:none}
+.rank-bar{height:100%;background:#2d8cf0;border-radius:4px}
+.rank-cnt{font-size:12px;color:#999;width:52px;text-align:right;flex:none}
+/* ===== 次数包 ===== */
+.quota-row{display:flex;align-items:center;justify-content:space-between;padding:11px 2px;border-bottom:1px dashed #f2f2f2}
+.quota-row:last-child{border-bottom:none}
+.quota-name{font-size:13px;color:#333;font-weight:600;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quota-bar-bg{flex:1;height:8px;background:#f0f0f0;border-radius:4px;margin:0 12px;overflow:hidden}
+.quota-bar{height:100%;background:linear-gradient(90deg,#2d8cf0,#17C19D);border-radius:4px}
+.quota-num{font-size:12px;color:#999;white-space:nowrap}
+.quota-num b{color:#2d8cf0;font-size:14px}
+.quota-expired{color:#ff5722}
+.empty-tip{text-align:center;color:#c0c4cc;padding:26px 0;font-size:13px}
+.layui-card-header{font-weight:600}
+/* ===== 四个统计卡强制并排一行 ===== */
+.stat-row{display:flex;flex-wrap:nowrap}
+.stat-row>div{flex:1 1 0;width:auto!important;min-width:0}
+.stat-row .stat-card .layui-card-body{padding:6px 14px 12px}
+@media (max-width:640px){
+  .stat-row .stat-main{font-size:20px}
+  .stat-row .stat-card .layui-card-header{font-size:12px;padding:10px 12px 4px}
+  .stat-row .stat-sub{font-size:11px}
+}
+</style>
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}.pear-this,.pear-text{color:#2d8cf0!important}</style>
+</head>
+<body class="pear-container">
+<!-- 欢迎横幅 -->
+<div class="welcome-banner">
+    <div>
+        <div class="wb-title">欢迎回来，{$user.username}</div>
+        <div class="wb-sub">今天是 {$nowDate}，祝您开发顺利，调用无忧</div>
+    </div>
+    <div>
+        <span class="wb-badge"><i class="layui-icon layui-icon-vercode"></i> {$levelText}</span>
+    </div>
+</div>
+<div class="layui-row layui-col-space15">
+    <!-- 左：用户信息 -->
+    <div class="layui-col-xs12 layui-col-sm12 layui-col-md4 layui-col-lg3">
+        <div class="layui-card">
+            <div class="layui-card-body" style="padding: 12px 16px 14px;">
+                <div class="text-center layui-text">
+                    <div class="user-info-head" style="margin-bottom: 1px;">
+                        {if $avatarUrl}
+                        <div style="width:34px;height:34px;margin:0 auto;border-radius:50%;border:2px solid #17C19D;padding:1px;background:#e8f7f3;overflow:hidden;"><img src="{$avatarUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" alt="头像"></div>
+                        {else /}
+                        <div style="width:34px;height:34px;line-height:30px;margin:0 auto;border-radius:50%;border:2px solid #17C19D;padding:1px;background:#e8f7f3;font-size:14px;font-weight:700;color:#17C19D;">{$user.username|mb_substr=0,1|strtoupper}</div>
+                        {/if}
+                    </div>
+                    <h2 style="margin: 0 0 2px 0; font-size: 16px; line-height: 1.4;">用户名：<span style="color: #17C19D; font-weight: bold;">{$user.username}</span></h2>
+                    <p style="margin: 0 0 8px 0; font-size: 12px; color: #999; line-height: 1.4;">注册时间：{$registerTime}</p>
+                    <!-- API密钥 -->
+                    <div style="background: #f8f8f8; border-radius: 8px; padding: 12px; margin-bottom: 12px; text-align: left;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                            <span style="font-weight: 600; color: #333;">API 密钥</span>
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <div style="font-size: 12px; color: #666; margin-bottom: 5px;">当前密钥：</div>
+                            <input type="text" class="layui-input layui-input-sm" value="{$apiKeyMask}" data-key="{$user.api_key}" readonly style="background-color: #fff; color: #666; cursor: pointer; font-family: monospace; font-size: 12px; letter-spacing: .4px;" onclick="this.select();">
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="layui-btn layui-btn-xs layui-btn-danger" id="btnResetKey"><i class="layui-icon layui-icon-refresh-1"></i> 重新生成</button>
+                            <button class="layui-btn layui-btn-xs layui-btn-normal" id="btnCopyKey"><i class="layui-icon layui-icon-file"></i> 复制密钥</button>
+                        </div>
+                    </div>
+                    <!-- 账户信息 -->
+                    <div style="background: #fff; border-radius: 8px; overflow: hidden; border: 1px solid #e6e6e6;">
+                        <table class="layui-table" style="margin: 0;">
+                            <tbody>
+                                <tr style="border-bottom: 1px solid #f0f0f0;">
+                                    <td style="background-color: #fafafa; font-weight: 600; width: 40%;">账户余额</td>
+                                    <td><span style="color: #ff5722; font-weight: bold; font-size: 18px;">￥ {$user.balance}</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="background-color: #fafafa; font-weight: 600;">我的等级</td>
+                                    <td><span style="background-color: #f0f0f0; color: #999; padding: 4px 12px; border-radius: 20px; font-size: 12px;">{$levelText}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div style="height: 45px;border-top: 1px whitesmoke solid;text-align: center;line-height: 45px;font-size: 13.5px;">
+                <span>一切都是最好的安排</span>
+            </div>
+        </div>
+        <div class="layui-card">
+            <div class="layui-card-body">
+                <fieldset class="layui-elem-field">
+                    <div class="layui-field-box">
+                        <p class="HuanYing_time" id="nowTime"></p>
+                    </div>
+                </fieldset>
+            </div>
+        </div>
+    </div>
+    <!-- 右 -->
+    <div class="layui-col-xs12 layui-col-sm12 layui-col-md8 layui-col-lg9">
+        <!-- 统计卡 -->
+        <div class="layui-row layui-col-space15 stat-row">
+            <div class="layui-col-xs12 layui-col-sm6 layui-col-lg3">
+                <div class="layui-card top-panel stat-card c1">
+                    <div class="layui-card-header">我的次数包</div>
+                    <div class="layui-card-body">
+                        <div class="stat-main">{$quotaRows|count}</div>
+                        <div class="stat-sub">当前可用 <b style="color:#2d8cf0">{$quotaLeftTotal}</b> 次调用额度</div>
+                        <i class="layui-icon layui-icon-app stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-col-xs12 layui-col-sm6 layui-col-lg3">
+                <div class="layui-card top-panel stat-card c2">
+                    <div class="layui-card-header">平台接口数量</div>
+                    <div class="layui-card-body">
+                        <div class="stat-main">{$interfaceTotal}</div>
+                        <div class="stat-sub">平台可用接口</div>
+                        <i class="layui-icon layui-icon-link stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-col-xs12 layui-col-sm6 layui-col-lg3">
+                <div class="layui-card top-panel stat-card c3">
+                    <div class="layui-card-header">今日请求总数</div>
+                    <div class="layui-card-body">
+                        <div class="stat-main">{$todayCall}</div>
+                        <div class="stat-sub">今日调用次数</div>
+                        <i class="layui-icon layui-icon-chart stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-col-xs12 layui-col-sm6 layui-col-lg3">
+                <div class="layui-card top-panel stat-card c4">
+                    <div class="layui-card-header">累计请求总数</div>
+                    <div class="layui-card-body">
+                        <div class="stat-main">{$totalCall}</div>
+                        <div class="stat-sub">今日调用 <b style="color:#ff5722">{$todayCall}</b> 次</div>
+                        <i class="layui-icon layui-icon-log stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- 趋势 + 排行 -->
+        <div class="layui-row layui-col-space15">
+            <div class="layui-col-md7">
+                <div class="layui-card">
+                    <div class="layui-card-header">近 7 日调用趋势</div>
+                    <div class="layui-card-body">
+                        <div class="bar-chart">
+                            {volist name="weekData" id="w"}
+                            <div class="bar-col{if $w.date == date('Y-m-d')} today{/if}">
+                                <div class="bar-num">{$w.count}</div>
+                                <div class="bar" style="height:{$w.height}%"></div>
+                                <div class="bar-date">{:date('m-d', strtotime($w.date))}</div>
+                            </div>
+                            {/volist}
+                        </div>
+                        <div style="text-align:center;color:#c0c4cc;font-size:12px;padding-top:10px;">最近 7 天接口调用分布</div>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-col-md5">
+                <div class="layui-card">
+                    <div class="layui-card-header">接口调用排行</div>
+                    <div class="layui-card-body" style="padding-top:8px;">
+                        {if count($topIfaces) > 0}
+                        {volist name="topIfaces" id="t" key="k"}
+                        <div class="rank-row">
+                            <div class="rank-no {if $k<=3}r{$k}{/if}">{$k}</div>
+                            <div class="rank-title" title="{$t.title}">{$t.title}</div>
+                            <div class="rank-bar-bg"><div class="rank-bar" style="width:{$t.pct}%"></div></div>
+                            <div class="rank-cnt">{$t.cnt} 次</div>
+                        </div>
+                        {/volist}
+                        {else /}
+                        <div class="empty-tip">暂无调用记录，快去体验接口吧</div>
+                        {/if}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- 次数包 + 公告 -->
+        <div class="layui-row layui-col-space15">
+            <div class="layui-col-md7">
+                <div class="layui-card">
+                    <div class="layui-card-header">我的次数包</div>
+                    <div class="layui-card-body" style="padding-top:8px;">
+                        {if count($quotaRows) > 0}
+                        {volist name="quotaRows" id="q"}
+                        <div class="quota-row">
+                            <div class="quota-name" title="{$q.iface_title}">{$q.iface_title}</div>
+                            <div class="quota-bar-bg"><div class="quota-bar" style="width:{if $q.total>0}{$q.left/$q.total*100}{else /}0{/if}%"></div></div>
+                            <div class="quota-num">
+                                {if $q.expired}<span class="quota-expired">已到期</span>
+                                {else /}<b>{$q.left}</b> / {$q.total} 次{/if}
+                            </div>
+                        </div>
+                        {/volist}
+                        {else /}
+                        <div class="empty-tip">暂无次数包，可在「接口商城」购买</div>
+                        {/if}
+                    </div>
+                </div>
+            </div>
+            <div class="layui-col-md5">
+                <div class="layui-card">
+                    <div class="layui-card-header">用户公告</div>
+                    <div class="layui-card-body">
+                        <ul class="layui-timeline">
+                            {if count($notices) > 0}
+                            {volist name="notices" id="nt"}
+                            <li class="layui-timeline-item">
+                                <i class="layui-icon layui-icon-circle layui-timeline-axis"></i>
+                                <div class="layui-timeline-content layui-text">
+                                    <div class="layui-timeline-title">{$nt}</div>
+                                </div>
+                            </li>
+                            {/volist}
+                            {else /}
+                            <li class="layui-timeline-item">
+                                <i class="layui-icon layui-icon-circle layui-timeline-axis"></i>
+                                <div class="layui-timeline-content layui-text">
+                                    <div class="layui-timeline-title">欢迎使用 {$siteName}，注册即获专属 API 密钥，免费接口直接调用。</div>
+                                </div>
+                            </li>
+                            {/if}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+<script>
+(function(){
+    var uid = document.querySelector('input.layui-input-sm');
+    function maskKey(k) {
+        if (!k) return '';
+        return k.length <= 12 ? (k.slice(0,3) + '****' + k.slice(-3)) : (k.slice(0,7) + '**********' + k.slice(-6));
+    }
+    function copyText(t) {
+        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+        return new Promise(function(resolve, reject){
+            try {
+                var ta = document.createElement('textarea');
+                ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                document.execCommand('copy'); document.body.removeChild(ta);
+                resolve();
+            } catch (e) { reject(e); }
+        });
+    }
+    document.getElementById('btnCopyKey').addEventListener('click', function(){
+        var full = uid.getAttribute('data-key') || '';
+        copyText(full).then(function(){ layer.msg('完整密钥已复制'); })
+                      .catch(function(){ layer.msg('复制失败，请手动复制'); });
+    });
+    document.getElementById('btnResetKey').addEventListener('click', function(){
+        layer.confirm('确认重新生成 API 密钥？重置后旧密钥立即失效，使用旧密钥的调用将返回 202。', {icon:3},
+        function(){
+            var fd = new FormData(); fd.append('action','resetKey');
+            fetch('/user/api', {method:'POST', body:fd}).then(function(r){return r.json()}).then(function(d){
+                if(d.code===1){ uid.setAttribute('data-key', d.api_key); uid.value = maskKey(d.api_key); layer.msg('密钥已重置'); } else { layer.msg(d.msg); }
+            });
+        });
+    });
+    function tick(){
+        var d = new Date();
+        var txt = d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+d.getHours()+'时'+d.getMinutes()+'分'+d.getSeconds()+'秒 '+'星期'+('日一二三四五六'.charAt(d.getDay()));
+        var el = document.getElementById('nowTime');
+        if(el) el.textContent = txt;
+    }
+    tick(); setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

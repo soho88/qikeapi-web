@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>用户中心 - {$siteName}</title>
+<link rel="icon" href="{$siteIco}" type="image/x-icon">
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.light-theme .pear-nav-tree .layui-this a:hover,.light-theme .pear-nav-tree .layui-this,.light-theme .pear-nav-tree .layui-this a,.pear-nav-tree .layui-this a,.pear-nav-tree .layui-this{background-color: #2d8cf0!important;}.pear-admin .layui-logo .title{color:#2d8cf0!important;}.pear-frame-title .dot,.pear-tab .layui-this .pear-tab-active{background-color: #2d8cf0!important;}.bottom-nav li a:hover{background-color:#2d8cf0!important;}.pear-btn-primary {border: 1px solid #2d8cf0!important;}.pear-btn-primary {background-color:#2d8cf0!important}.layui-nav .layui-nav-child dd.layui-this a, .layui-nav-child dd.layui-this{background-color:#2d8cf0;color:white;}.light-theme .pear-nav-tree .layui-this a:hover,.light-theme .pear-nav-tree .layui-this,.light-theme .pear-nav-tree .layui-this a{background-color:#ecf5ff!important;color:#2d8cf0!important;}.light-theme .pear-nav-tree .layui-this{ border-right: 3px solid #2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}.pear-this,.pear-text{color:#2d8cf0!important}.pear-back{background-color:#2d8cf0!important}</style>
+<style id="qk-uc">
+/* ===== 用户中心外壳：统一为首页彩色风格（覆盖 pear 默认蓝） ===== */
+.layui-header{background:rgba(22,28,45,.86)!important;backdrop-filter:saturate(160%) blur(12px);-webkit-backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid rgba(255,255,255,.06)!important}
+.layui-header .layui-logo,.layui-side .layui-logo{background:transparent!important}
+.layui-header .layui-logo .title{color:#fff!important}
+.layui-side.layui-bg-black{background:rgba(23,27,46,.92)!important;backdrop-filter:saturate(160%) blur(12px);-webkit-backdrop-filter:saturate(160%) blur(12px);border-right:1px solid rgba(255,255,255,.05)!important}
+.layui-side .layui-logo{border-bottom:1px solid rgba(255,255,255,.06)!important}
+.layui-nav-tree .layui-nav-item>a{color:#a9b2ca!important}
+.layui-nav-tree .layui-nav-item>a:hover{background:rgba(255,255,255,.05)!important;color:#fff!important}
+.layui-nav-tree .layui-nav-child dd>a{color:#8f99b3!important}
+.layui-nav-tree .layui-this{background:transparent!important;border-right:none!important}
+.layui-nav-tree .layui-this>a,.layui-nav-tree .layui-nav-child dd.layui-this>a{
+  background:linear-gradient(90deg,rgba(78,110,242,.95),rgba(139,92,246,.8))!important;color:#fff!important}
+.layui-nav-tree .layui-nav-child dd.layui-this{background:transparent!important}
+body{background:radial-gradient(1200px 600px at 8% -10%,#e9effc 0%,rgba(233,239,252,0) 60%),radial-gradient(900px 500px at 100% 0%,#eef0ff 0%,rgba(238,240,255,0) 55%),linear-gradient(180deg,#f4f6fb 0%,#eef1f7 100%);background-attachment:fixed}
+.layui-body{background:transparent!important}
+/* 外壳只允许 iframe 内部滚动，避免右侧出现两条滚动条 */
+html,body{height:100%;overflow:hidden!important;max-width:100%}
+/* 整个后台布局钉死在视口内，内容再多也不会产生第二条滚动条 */
+.layui-layout-admin{position:fixed!important;left:0;top:0;right:0;bottom:0;height:auto!important;overflow:hidden}
+/* layui 默认只给了 padding-bottom，导致 .layui-body 高度随内容撑开、整页出现第二条滚动条 */
+.layui-body{top:60px!important;bottom:44px!important;padding-bottom:0!important;height:auto!important}
+.layui-body,#framePanel,.pear-tab{overflow:hidden!important;max-width:100%}
+.layui-body #content{height:100%;overflow:hidden}
+.pear-tab .layui-tab-content{height:calc(100% - 42px)!important;overflow:hidden!important}
+.pear-tab .layui-tab-content .layui-tab-item{height:100%!important}
+.pear-tab .layui-tab-title{overflow:hidden}
+.layui-tab-content,.layui-tab-item{background:transparent!important}
+.pear-tab .layui-tab-title{background:rgba(255,255,255,.72)!important;backdrop-filter:saturate(160%) blur(10px);-webkit-backdrop-filter:saturate(160%) blur(10px);border-bottom:1px solid rgba(31,45,80,.08)!important}
+.pear-tab .layui-tab-title li{color:#8b94ab}
+.pear-tab .layui-tab-title li.layui-this{color:#4e6ef2!important;font-weight:600}
+.pear-tab-active{background:#4e6ef2!important}
+.layui-footer{background:#fff!important;border-top:1px solid #e6eaf3!important;color:#8b94ab!important}
+.pear-collapsed-pe a{color:#4e6ef2}
+.layui-nav .layui-this:after,.layui-nav-bar{background:#4e6ef2!important}
+/* ===== PC 端窄侧边栏：230 → 148px，把宽度让给右侧内容 ===== */
+@media (min-width:769px){
+  .pear-admin .layui-side{width:148px!important}
+  .pear-admin .layui-side-scroll{width:165px!important}
+  .pear-admin .layui-body{left:148px!important}
+  .pear-admin .layui-footer{left:148px!important}
+  /* 顶栏必须与侧栏同宽，否则中间会露出一条白色空隙 */
+  .pear-admin .layui-header{left:148px!important;width:calc(100% - 148px)!important}
+  .pear-admin .layui-logo,.pear-admin .layui-header .layui-logo{width:148px!important}
+  .pear-admin .layui-logo .title{font-size:14px}
+  .layui-nav-tree .layui-nav-item>a{padding:0 6px 0 12px!important;font-size:12.5px}
+  .layui-nav-tree .layui-nav-item>a .layui-icon{font-size:14px;margin-right:6px}
+  .layui-nav-tree .layui-nav-child dd>a{padding-left:26px!important;font-size:12px}
+  /* 收缩态不被上面的规则撑开 */
+  .pear-mini .layui-side{width:60px!important}
+  .pear-mini .layui-body{left:60px!important}
+  .pear-mini .layui-footer{left:60px!important}
+  .pear-mini .layui-logo{width:60px!important}
+  .pear-mini .layui-header{left:60px!important;width:calc(100% - 60px)!important}
+}
+</style>
+<style>
+/* 菜单折叠/抽屉 桌面折叠为窄栏 pear-mini，移动端右下角悬浮球抽屉 */
+@media (min-width:769px){
+    /* 窄栏折叠：只显示一级图标，隐藏二级菜单与展开箭头 */
+    .layui-layout.pear-mini .layui-nav-tree .layui-nav-child{display:none!important}
+    .layui-layout.pear-mini .layui-nav-more{display:none!important}
+}
+@media (max-width:768px){
+    .layui-layout-admin .layui-side{position:fixed;left:-230px;top:60px;bottom:0;z-index:999;transition:left .25s ease;box-shadow:2px 0 12px rgba(0,0,0,.15)}
+    .layui-layout-admin .layui-side.side-open{left:0}
+    .layui-layout-admin .layui-body,.layui-layout-admin .layui-footer{left:0}
+    .side-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:998;display:none}
+    .side-mask.show{display:block}
+}
+</style>
+</head>
+<body class="layui-layout-body pear-admin">
+<div class="layui-layout layui-layout-admin">
+    <!-- 顶 部 -->
+    <div class="layui-header dark-theme">
+        <div class="layui-logo">
+            <img class="logo" src="/static/qike/images/favicon.ico">
+            <span class="title">{$siteName}</span>
+        </div>
+        <ul class="layui-nav layui-layout-left">
+            <li class="collapse layui-nav-item"><a href="javascript:;" class="layui-icon layui-icon-shrink-right"></a></li>
+            <li class="refresh layui-nav-item"><a href="javascript:;" class="layui-icon layui-icon-refresh-1" id="btnRefresh"></a></li>
+            <span class="layui-nav-bar"></span>
+        </ul>
+        <div id="control" class="layui-layout-control"></div>
+        <ul class="layui-nav layui-layout-right">
+            <li class="layui-nav-item layui-hide-xs"><a href="/" target="_blank" class="layui-icon layui-icon-home"></a></li>
+            <li class="layui-nav-item user">
+                <a href="javascript:;" class="layui-icon layui-icon-username"><i class="layui-icon layui-icon-down layui-nav-more"></i></a>
+                <dl class="layui-nav-child">
+                    <dd><a href="javascript:;" id="btnAccount"><i class="layui-icon layui-icon-set"></i> 账户管理</a></dd>
+                    <dd><a href="javascript:;" id="btnLogout">退出登录</a></dd>
+                </dl>
+            </li>
+            <span class="layui-nav-bar"></span>
+        </ul>
+    </div>
+    <!-- 左 侧 -->
+    <div class="layui-side layui-bg-black dark-theme">
+        <div class="layui-logo">
+            <img class="logo" src="{$siteIco}">
+            <span class="title">{$siteName}</span>
+        </div>
+        <div class="layui-side-scroll">
+            <div id="sideMenu" style="height:100%;">
+                <div style="height:100%!important;" class="pear-side-scroll layui-side-scroll dark-theme">
+                    <ul lay-filter="sideMenu" class="layui-nav arrow layui-nav-tree pear-nav-tree">
+                        <li class="layui-nav-item" data-panel="view"><a href="javascript:;" class="site-demo-active" data-p="view"><i class="layui-icon layui-icon-console"></i><span>工作台</span></a></li>
+                        <li class="layui-nav-item layui-nav-itemed">
+                            <a href="javascript:;"><i class="layui-icon layui-icon-list"></i><span>接口管理</span><i class="layui-icon layui-icon-down layui-nav-more"></i></a>
+                            <dl class="layui-nav-child">
+                                <dd><a href="javascript:;" class="site-demo-active" data-p="shop"><i class="layui-icon layui-icon-face-smile"></i><span>接口商城</span></a></dd>
+                                <dd><a href="javascript:;" class="site-demo-active" data-p="myapi"><i class="layui-icon layui-icon-face-smile"></i><span>我的接口</span></a></dd>
+                                <dd><a href="javascript:;" class="site-demo-active" data-p="fav"><i class="layui-icon layui-icon-face-smile"></i><span>我的收藏</span></a></dd>
+                                <dd><a href="javascript:;" class="site-demo-active" data-p="ipwl"><i class="layui-icon layui-icon-face-smile"></i><span>IP白名单</span></a></dd>
+                                <dd><a href="javascript:;" class="site-demo-active" data-p="debug"><i class="layui-icon layui-icon-face-smile"></i><span>在线测试</span></a></dd>
+                            </dl>
+                        </li>
+                        <li class="layui-nav-item" data-panel="money"><a href="javascript:;" class="site-demo-active" data-p="money"><i class="layui-icon layui-icon-rmb"></i><span>账号充值</span></a></li>
+                        <li class="layui-nav-item" data-panel="packages"><a href="javascript:;" class="site-demo-active" data-p="packages"><i class="layui-icon layui-icon-component"></i><span>次数包购买</span></a></li>
+                        {if $certifyEnabled==1}
+                        <li class="layui-nav-item" data-panel="certify"><a href="javascript:;" class="site-demo-active" data-p="certify"><i class="layui-icon layui-icon-vercode"></i><span>实名认证</span></a></li>
+                        {/if}
+                        <li class="layui-nav-item" data-panel="msg"><a href="javascript:;" class="site-demo-active" data-p="msg"><i class="layui-icon layui-icon-notice"></i><span>消息中心</span>{if $unreadCount>0}<span class="layui-badge layui-bg-red unread-badge">{$unreadCount}</span>{/if}</a></li>
+                        <li class="layui-nav-item" data-panel="account"><a href="javascript:;" class="site-demo-active" data-p="account"><i class="layui-icon layui-icon-set"></i><span>账户管理</span></a></li>
+                        <li class="layui-nav-item" data-panel="invite"><a href="javascript:;" class="site-demo-active" data-p="invite"><i class="layui-icon layui-icon-share"></i><span>邀请返佣</span></a></li>
+                        <li class="layui-nav-item" id="menuDetail">
+                            <a href="javascript:;"><i class="layui-icon layui-icon-list"></i><span>明细查看</span><i class="layui-icon layui-icon-down layui-nav-more"></i></a>
+                            <dl class="layui-nav-child">
+                                <dd><a href="javascript:;" class="site-demo-active" data-p="balance_log"><i class="layui-icon layui-icon-rmb"></i><span>余额明细</span></a></dd>
+                                <dd><a href="javascript:;" class="site-demo-active" data-p="orders"><i class="layui-icon layui-icon-form"></i><span>我的订单</span></a></dd>
+                                <dd><a href="javascript:;" class="site-demo-active" data-p="api_log"><i class="layui-icon layui-icon-log"></i><span>API日志</span></a></dd>
+                                <dd><a href="javascript:;" class="site-demo-active" data-p="history"><i class="layui-icon layui-icon-log"></i><span>请求历史</span></a></dd>
+                            </dl>
+                        </li>
+                        <li class="layui-nav-item" id="menuHelp">
+                            <a href="javascript:;"><i class="layui-icon layui-icon-help"></i><span>帮助中心</span><i class="layui-icon layui-icon-down layui-nav-more"></i></a>
+                            <dl class="layui-nav-child">
+                                <dd><a href="javascript:;" class="site-demo-active" data-p="ticket"><i class="layui-icon layui-icon-dialogue"></i><span>我的工单</span></a></dd>
+                            </dl>
+                        </li>
+                        <span class="layui-nav-bar"></span>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 视 图 -->
+    <div class="layui-body">
+        <div id="content" style="width:100%;height:100%;position:relative;">
+            <div class="pear-tab layui-tab" lay-filter="content" lay-allowclose="true">
+                <ul class="layui-tab-title" id="tabTitle">
+                    <li lay-id="view" class="layui-this"><span class="pear-tab-active"></span><span class="disable-close title">工作台</span></li>
+                </ul>
+                <div class="layui-tab-content">
+                    <div class="layui-show layui-tab-item">
+                        <iframe id="framePanel" data-frameid="view" src="/user/panel?p=view" frameborder="no" border="0" marginwidth="0" marginheight="0" style="width:100%;height:100%;" allowfullscreen="true"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 页脚 -->
+    <div class="layui-footer layui-text close">
+        <span class="left">copyright © 2026 {$siteName} all rights reserved.</span>
+    </div>
+</div>
+<div class="pear-collapsed-pe collapse" id="pearCollapsePe" style="cursor:pointer">
+    <a href="javascript:;" id="btnMobileSide" style="font-size:24px;line-height:1">☰</a>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+<script>
+(function(){
+    var frame = document.getElementById('framePanel');
+    var menus = document.querySelectorAll('#sideMenu a[data-p]');
+    var tabs  = document.getElementById('tabTitle');
+    var TITLES = { view:'工作台', shop:'接口商城', myapi:'我的接口', debug:'在线测试', money:'账号充值', packages:'次数包购买', detail:'余额明细', balance_log:'余额明细', api_log:'API日志', orders:'我的订单', invite:'邀请返佣', account:'账户管理', certify:'实名认证', msg:'消息中心', fav:'我的收藏', history:'请求历史', ticket:'我的工单' };
+    function activate(p){
+        var detailLi = document.getElementById('menuDetail');
+        if (detailLi){
+            if (p === 'balance_log' || p === 'orders' || p === 'api_log' || p === 'history'){
+                detailLi.classList.add('layui-nav-itemed');
+                var ddl = detailLi.querySelector('.layui-nav-child');
+                if (ddl) ddl.style.display = 'block';
+            } else {
+                detailLi.classList.remove('layui-nav-itemed');
+                var ddl2 = detailLi.querySelector('.layui-nav-child');
+                if (ddl2) ddl2.style.display = '';
+            }
+        }
+        Array.prototype.forEach.call(menus, function(m){
+            var li = m.closest('.layui-nav-item');
+            if (li && li.getAttribute('data-panel') === p) {
+                li.classList.add('layui-this');
+                if (m.closest('dd')) {
+                    m.closest('dd').classList.add('layui-this');
+                    li.classList.add('layui-nav-itemed');
+                }
+            } else if (li) {
+                li.classList.remove('layui-this');
+            }
+            if (m.closest('dd') && m.getAttribute('data-p') !== p) m.closest('dd').classList.remove('layui-this');
+        });
+        var t = TITLES[p] || '工作台';
+        tabs.innerHTML = '<li lay-id="'+p+'" class="layui-this"><span class="pear-tab-active"></span><span class="disable-close title">'+t+'</span></li>';
+        frame.setAttribute('src', '/user/panel?p=' + p);
+    }
+    Array.prototype.forEach.call(menus, function(m){
+        m.addEventListener('click', function(){
+            activate(m.getAttribute('data-p'));
+        });
+    });
+    document.getElementById('btnRefresh').addEventListener('click', function(){
+        frame.setAttribute('src', frame.getAttribute('src'));
+    });
+    document.getElementById('btnAccount').addEventListener('click', function(){
+        activate('account');
+    });
+    document.getElementById('btnLogout').addEventListener('click', function(){
+        var fd = new FormData(); fd.append('action', 'logout');
+        fetch('/user/api', {method:'POST', body:fd}).then(function(r){return r.json()}).then(function(){
+            location.href = '/login';
+        });
+    });
+    // ===== 菜单折叠/抽屉：桌面头部按钮折叠，移动端右下角悬浮球抽屉 =====
+    var side = document.querySelector('.layui-side');
+    var layout = document.querySelector('.layui-layout');
+    var mask = document.createElement('div');
+    mask.className = 'side-mask';
+    document.body.appendChild(mask);
+    function killLayoutTransition(){
+        var els = [document.querySelector('.layui-body'), document.querySelector('.layui-footer'), document.querySelector('.layui-header'), document.querySelector('.layui-side')];
+        for (var i = 0; i < els.length; i++){ if (els[i]) els[i].style.transition = 'none'; }
+    }
+    function toggleSide(){
+        if (window.innerWidth <= 768){
+            var open = side.classList.contains('side-open');
+            if (open) { side.classList.remove('side-open'); mask.classList.remove('show'); }
+            else { side.classList.add('side-open'); mask.classList.add('show'); }
+        } else {
+            killLayoutTransition();
+            layout.classList.toggle('pear-mini');
+        }
+    }
+    var headCollapse = document.querySelector('.layui-layout-left .collapse');
+    if (headCollapse) headCollapse.addEventListener('click', toggleSide);
+    var peBtn = document.getElementById('pearCollapsePe');
+    if (peBtn) peBtn.addEventListener('click', toggleSide);
+    mask.addEventListener('click', function(){
+        side.classList.remove('side-open');
+        mask.classList.remove('show');
+    });
+    Array.prototype.forEach.call(menus, function(m){
+        m.addEventListener('click', function(){
+            if (window.innerWidth <= 768){
+                side.classList.remove('side-open');
+                mask.classList.remove('show');
+            }
+        });
+    });
+
+    // 兜底：强制外壳不滚动，并把 iframe 高度算准，避免出现第二条滚动条
+    function fitShell(){
+        try{
+            document.documentElement.style.overflow = 'hidden';
+            document.body.style.overflow = 'hidden';
+            var body = document.querySelector('.layui-body');
+            var frame = document.getElementById('framePanel');
+            if (!body || !frame) return;
+            body.style.overflow = 'hidden';
+            body.style.top = '60px';
+            body.style.bottom = '44px';
+            body.style.paddingBottom = '0';
+            var th = document.querySelector('.pear-tab .layui-tab-title');
+            var h = body.clientHeight - (th ? th.offsetHeight : 42);
+            frame.style.height = Math.max(0, h) + 'px';
+        }catch(e){}
+    }
+    window.addEventListener('resize', fitShell);
+    document.addEventListener('DOMContentLoaded', fitShell);
+    setTimeout(fitShell, 200);
+})();
+</script>
+</body>
+</html>

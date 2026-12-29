@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="keywords" content="{$siteKeywords}">
+<meta name="description" content="{$row.summary|default=$siteDescription}">
+<title>{$row.title} - {$siteName}</title>
+<link rel="icon" href="{$siteIco}" type="image/x-icon">
+<script>if(localStorage.getItem('dk_theme')==='dark')document.documentElement.classList.add('dark');</script>
+<link rel="stylesheet" href="/static/front/css/front.css?v=20261108">
+<style>
+/* 顶部搜索框 */
+.nav-search{display:flex;align-items:center;margin:0 16px}
+.nav-search input{width:210px;height:34px;border:1px solid #dcdfe6;border-radius:17px 0 0 17px;padding:0 16px;font-size:13px;color:#606266;outline:none;background:#f5f7fa;transition:border-color .2s,background .2s}
+.nav-search input:focus{border-color:#2d8cf0;background:#fff}
+.nav-search button{height:34px;padding:0 16px;border:1px solid #2d8cf0;background:#2d8cf0;color:#fff;border-radius:0 17px 17px 0;cursor:pointer;font-size:13px;transition:background .2s}
+.nav-search button:hover{background:#2468c0}
+/* 文章正文区 */
+.art-card{border:1px solid #eef0f4;border-radius:14px;background:#fff;padding:34px 40px}
+.art-card .ac-head{display:flex;gap:24px;align-items:flex-start;padding-bottom:22px;border-bottom:1px solid #f0f2f5;margin-bottom:26px}
+.art-card .ac-cover{flex:0 0 35%;max-width:35%;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(31,35,41,.06)}
+.art-card .ac-cover img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:10px}
+.art-card .ac-info{flex:1;min-width:0}
+.art-card .ac-cate{font-size:12px;color:#7c3aed;background:#f3edff;padding:1px 10px;border-radius:10px}
+.art-card .ac-info h1{font-size:24px;color:#1f2329;margin:0 0 10px;font-weight:800;line-height:1.4}
+.art-card .ac-meta{font-size:13px;color:#9aa6b8;display:flex;align-items:center;gap:8px}
+.art-card .ac-meta::before{content:"";width:4px;height:4px;border-radius:50%;background:#c8d0dd;display:inline-block}
+.art-card .ac-meta .ac-cate{margin-left:2px}
+.art-card .ac-content{font-size:15px;color:#3c4a5e;line-height:1.9;word-break:break-word}
+.art-card .ac-content p{margin:0 0 14px}
+.art-card .ac-content img{max-width:100%;height:auto;border-radius:8px;margin:6px 0}
+.art-card .ac-content h1,.art-card .ac-content h2,.art-card .ac-content h3,.art-card .ac-content h4{margin:20px 0 10px;color:#1f2329;line-height:1.4}
+.art-card .ac-content blockquote{border-left:3px solid #7c3aed;margin:14px 0;padding:8px 14px;background:#f7f5ff;color:#5a6478;border-radius:0 8px 8px 0}
+.art-card .ac-content code{background:#f0f2f5;padding:2px 6px;border-radius:4px;font-size:13px}
+.art-card .ac-content pre{background:#0f1420;color:#e6ebf5;padding:14px 16px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.6}
+.art-card .ac-content pre code{background:none;padding:0;color:inherit}
+.art-card .ac-content ul,.art-card .ac-content ol{padding-left:22px;margin:0 0 14px}
+.art-card .ac-content table{border-collapse:collapse;margin:14px 0;width:100%}
+.art-card .ac-content table td,.art-card .ac-content table th{border:1px solid #e4e7ec;padding:8px 12px}
+.art-back{margin-top:18px;text-align:center}
+.art-back a{display:inline-block;color:#7c3aed;font-size:14px;text-decoration:none}
+.art-back a:hover{text-decoration:underline}
+@media(max-width:640px){
+  .art-card{padding:20px 18px}
+  .art-card .ac-head{flex-direction:column;align-items:flex-start;gap:16px}
+  .art-card .ac-cover{flex:0 0 100%;max-width:100%}
+  .art-card .ac-info h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/"><img class="brand-logo" src="{$siteIco}" alt="{$logoTitle}">{$logoTitle}</a>
+    <div class="nav-links">
+      <a href="/">首页</a>
+      <a href="/ifaces">全部接口</a>
+      <a class="on" href="/articles">相关文章</a>
+    </div>
+    <form class="nav-search" action="/ifaces" method="get">
+      <input type="text" name="kw" placeholder="搜索API，如：二维码">
+      <button type="submit">搜索</button>
+    </form>
+    <div class="nav-right">
+      {if session('front_user')}
+      <a class="btn btn-ghost btn-sm" href="/user">用户中心</a>
+      <a class="btn btn-ghost btn-sm" href="/logout">退出</a>
+      {else /}
+      <a class="btn btn-primary btn-sm" href="/register">免费开始</a>
+      <a class="btn btn-ghost btn-sm" href="/login">登录</a>
+      {/if}
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题"><div class="knob"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></div></button>
+    <button class="nav-burger" id="navBurger" aria-label="菜单"><i></i><i></i><i></i></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="/">首页</a>
+  <a href="/ifaces">全部接口</a>
+  <a href="/articles" class="on">相关文章</a>
+  <form class="m-search" action="/ifaces" method="get">
+    <input type="text" name="kw" placeholder="搜索API，如：网络检测">
+    <button type="submit">搜索</button>
+  </form>
+  <div class="m-actions">
+    {if session('front_user')}
+    <a class="btn btn-ghost" href="/user">用户中心</a>
+    <a class="btn btn-ghost" href="/logout">退出</a>
+    {else /}
+    <a class="btn btn-primary" href="/register">免费开始</a>
+    <a class="btn btn-ghost" href="/login">登录</a>
+    {/if}
+  </div>
+</div>
+
+<section class="section" style="padding-top:30px">
+  <div class="wrap art-wrap">
+    <div class="art-card">
+      <div class="ac-head">
+        {if $row.thumb}
+        <div class="ac-cover"><img src="{$row.thumb}" alt="{$row.title}"></div>
+        {/if}
+        <div class="ac-info">
+          <h1>{$row.title}</h1>
+          <div class="ac-meta"><span>发布于 {$row.date}</span><span class="ac-cate">{$row.cate_text}</span></div>
+        </div>
+      </div>
+      <div class="ac-content">{$row.content|raw|default='暂无内容'}</div>
+    </div>
+    <div class="art-back"><a href="/articles?cate={$row.cate}">← 返回列表</a></div>
+  </div>
+</section>
+
+{include file="public/footer" /}
+<script>
+document.getElementById('navBurger').addEventListener('click', function () {
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+</script>
+<script>
+(function(){
+  var t = document.getElementById('themeToggle');
+  if (!t) return;
+  t.addEventListener('click', function () {
+    var d = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('dk_theme', d ? 'dark' : 'light');
+  });
+})();
+</script>
+</body>
+</html>

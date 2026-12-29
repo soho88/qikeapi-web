@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>我的收藏 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}
+@media (max-width: 640px){.layui-table-form{display:block;overflow-x:auto;white-space:nowrap}}
+.fav-btn{color:#f7b500;border-color:#f7b500}
+.fav-btn.on{background:#f7b500;color:#fff;border-color:#f7b500}
+</style>
+</head>
+<body class="pear-container">
+<div class="layui-card">
+  <div class="layui-card-header">我的收藏</div>
+  <div class="layui-card-body">
+    <div class="layui-elem-quote" style="margin-bottom:14px">在 <a href="/user/panel?p=shop">接口商城</a> 点击 ☆ 即可收藏常用接口，方便快速调用。</div>
+    <table class="layui-table layui-table-form">
+      <thead>
+        <tr><th>ID</th><th>接口分类</th><th>接口名称</th><th>接口说明</th><th>计费方式</th><th style="width:170px">操作</th></tr>
+      </thead>
+      <tbody>
+        {if count($favList) > 0}
+        {volist name="favList" id="vo"}
+        <tr>
+          <td>{$vo.id}</td>
+          <td>{$vo.cate_title}</td>
+          <td><b>{$vo.title}</b></td>
+          <td style="max-width:280px;color:#666">{$vo.description|default='-'}</td>
+          <td>{if $vo.charge_type==0}<span class="layui-badge layui-badge-green">免费</span>{else /}<span class="layui-badge layui-badge-red">{$vo.charge_text}</span>{/if}</td>
+          <td style="white-space:nowrap">
+            <a class="pear-btn pear-btn-xs fav-btn on" href="javascript:;" data-id="{$vo.id}">★ 已收藏</a>
+            <a class="pear-btn pear-btn-xs" style="padding:0 8px;" href="/doc/{$vo.name}" target="_blank" onclick="top.window.open('/doc/{$vo.name}','_blank');return false;">文档</a>
+            {if $vo.has_package}<a class="pear-btn pear-btn-xs pear-btn-success" style="padding:0 8px;" href="/user/panel?p=packages&iface={$vo.id}">次数包</a>{/if}
+          </td>
+        </tr>
+        {/volist}
+        {else /}
+        <tr><td colspan="6" style="text-align:center;color:#999;padding:40px 0">还没有收藏任何接口，去 <a href="/user/panel?p=shop">接口商城</a> 挑选并点击 ☆ 收藏吧</td></tr>
+        {/if}
+      </tbody>
+    </table>
+    <div style="margin-top:14px;color:#999;font-size:13px;">共 {$favList|count} 条</div>
+  </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+<script>
+layui.use(['layer'], function () {
+    var layer = layui.layer;
+    function post(data, cb) {
+        var fd = new FormData();
+        Object.keys(data).forEach(function (k) { fd.append(k, data[k]); });
+        fetch('/user/api', {method: 'POST', body: fd})
+            .then(function (r) { return r.json(); })
+            .then(function (d) { cb(d); })
+            .catch(function () { layer.msg('网络异常，请重试', {icon: 2}); });
+    }
+    document.querySelectorAll('.fav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-id');
+            layer.confirm('确定取消收藏该接口？', {icon: 3, title: '提示'}, function (idx) {
+                layer.close(idx);
+                post({action: 'favDel', id: id}, function (d) {
+                    if (d.code === 1) { layer.msg(d.msg, {icon: 1, time: 1000}, function () { location.reload(); }); }
+                    else { layer.msg(d.msg, {icon: 2}); }
+                });
+            });
+        });
+    });
+});
+</script>
+</body>
+</html>

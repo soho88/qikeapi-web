@@ -1,0 +1,39 @@
+<div class="layuimini-container">
+    <form id="app-form" class="layui-form layuimini-form">
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">用户</label>
+            <div class="layui-input-block">
+                <input type="text" class="layui-input" value="{$row.username|default=''}（ID:{$row.id}）" readonly>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">当前余额</label>
+            <div class="layui-input-block">
+                <input type="text" class="layui-input" value="{$row.balance|default='0.00'}" readonly>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label required">调整金额</label>
+            <div class="layui-input-block">
+                <input type="number" name="amount" class="layui-input" lay-affix="number" lay-verify="required" placeholder="正数增加，负数减少（支持4位小数）" value="">
+                <tip>正数增加余额，负数扣减余额（单位：元）</tip>
+            </div>
+        </div>
+
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label">备注</label>
+            <div class="layui-input-block">
+                <textarea name="remark" class="layui-textarea" placeholder="调整原因">后台调整</textarea>
+            </div>
+        </div>
+
+        <div class="hr-line"></div>
+        <div class="layui-form-item text-center">
+            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit>确认调整</button>
+        </div>
+
+    </form>
+</div>

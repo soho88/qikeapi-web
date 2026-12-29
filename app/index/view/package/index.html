@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>次数包购买 - {$siteName}</title>
+<link rel="icon" href="{$siteIco}" type="image/x-icon">
+<link rel="stylesheet" href="/static/front/css/front.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/"><i></i>{$siteName}</a>
+    <div class="nav-links">
+      <a href="/">接口市场</a>
+      <a class="on" href="/package">次数包购买</a>
+      <a href="/doc/hitokoto">接口文档</a>
+    </div>
+    <div class="nav-right">
+      {if session('front_user')}
+      <a class="btn btn-primary btn-sm" href="/user">用户中心</a>
+      <a class="btn btn-ghost btn-sm" href="/logout">退出</a>
+      {else /}
+      <a class="btn btn-ghost btn-sm" href="/login">登录</a>
+      <a class="btn btn-primary btn-sm" href="/register">注册</a>
+      {/if}
+    </div>
+  </div>
+</nav>
+
+<div class="wrap section">
+  <div class="sec-head">
+    <h2>次数包购买</h2>
+    <span class="sub">按接口单独购买 · 先扣次数包 · 永久/限期可选</span>
+  </div>
+  <div class="test-bar" style="margin-bottom:22px">
+    <label class="muted" style="font-size:13px">筛选接口：</label>
+    <select id="ifaceFilter" onchange="if(this.value) location.href='/package?iface='+this.value; else location.href='/package';">
+      <option value="">全部接口</option>
+      {volist name="interfaces" id="vo"}
+      <option value="{$vo.id}" {if $vo.id==$curIface}selected{/if}>{$vo.title}（{$vo.name}）</option>
+      {/volist}
+    </select>
+  </div>
+  <div class="pkg-grid">
+    {volist name="packages" id="pkg" empty="暂无次数包"}
+    <div class="pkg {if $pkg.is_hot==1}hot{/if}">
+      {if $pkg.is_hot==1}<span class="hot-badge">推荐</span>{/if}
+      <h3>{$pkg.title}</h3>
+      <div class="iface">适用接口：{$pkg.iface_title|default='通用'}</div>
+      <div class="price">¥{$pkg.price}<small> / {$pkg.quota}次</small></div>
+      <ul>
+        <li>调用额度：{$pkg.quota} 次</li>
+        <li>有效期：{if $pkg.days>0}{$pkg.days} 天{else /}永久{/if}</li>
+        {if $pkg.charge_type==0}<li>该接口当前免费</li>{else /}<li>接口单价：¥{$pkg.iface_price}/次</li>{/if}
+      </ul>
+      <button class="btn btn-primary btn-buy" data-id="{$pkg.id}" data-title="{$pkg.title}">立即购买</button>
+    </div>
+    {/volist}
+  </div>
+</div>
+
+<footer class="footer">  2026 {$siteName} · 开发者服务平台</footer>
+<script>
+(function(){
+  Array.prototype.forEach.call(document.querySelectorAll('.btn-buy'), function(btn){
+    btn.addEventListener('click', function(){
+      if({$isLogin} !== true){
+        location.href = '/login'; return;
+      }
+      var payType = confirm('选择支付方式：确定使用「支付宝」支付吗？\n（点击取消则使用「手动转账」）') ? 'alipay' : 'manual';
+      var fd = new FormData();
+      fd.append('package_id', btn.getAttribute('data-id'));
+      fd.append('pay_type', payType);
+      fetch('/package/order', {method:'POST', body:fd}).then(function(r){return r.json()}).then(function(d){
+        if(d.code===1){ location.href = d.url; } else { alert(d.msg); if(d.url) location.href=d.url; }
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

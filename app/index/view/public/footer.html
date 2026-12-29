@@ -1,0 +1,22 @@
+{notempty name='friendLinks'}
+<div class="wrap footer-friends">
+  <span class="fr-list">
+    <span class="fr-title">友情链接：</span>
+    {volist name='friendLinks' id='fl'}
+    <a href="{$fl.url}" target="_blank" rel="noopener nofollow">{$fl.name}</a>
+    {/volist}
+  </span>
+</div>
+{/notempty}
+<footer class="footer">
+  <div class="wrap footer-flex">
+    <div class="footer-left">
+      <p class="ft-name">{$siteName} | 专业的API接口在线服务平台</p>
+      <p class="ft-note">本站接口源于公开网络，产生法律纠纷本站概不负责！如果侵犯了您的权益请与我们联系！</p>
+    </div>
+    <div class="footer-right">
+      <p class="ft-links"><a href="/ifaces">全部接口</a> | <a href="/articles">相关文章</a> | <a href="/disclaimer">免责协议</a> | <a href="/about">关于我们</a></p>
+      <p class="ft-copy">Copyright © 2026 {$siteName} 版权所有 <a href="https://beian.miit.gov.cn">{$siteBeian|default=''}</a></p>
+    </div>
+  </div>
+</footer>

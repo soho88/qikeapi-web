@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>在线测试 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}</style>
+</head>
+<body class="pear-container">
+<div class="layui-card">
+  <div class="layui-card-header">调试工具</div>
+  <div class="layui-card-body">
+    <div class="layui-elem-quote" style="font-size:13px;color:#666">
+      调试工具支持的请求类型有：GET / POST —— 选择接口后填写参数，点击「发起请求」实时调用（自动携带你的 API 密钥）。部分接口报错、空值并不代表无法对接，请在本地尝试请求参数接口。
+    </div>
+    <form class="layui-form" lay-filter="debugForm">
+      <div class="layui-form-item">
+        <label class="layui-form-label w-auto">选择接口</label>
+        <div class="layui-input-inline" style="width:300px">
+          <select name="interface_id" id="debugIface" lay-filter="debugIface">
+            <option value="">请先选择接口</option>
+            {volist name="testInterfaces" id="ti"}
+            <option value="{$ti.id}" data-name="{$ti.name}" data-method="{$ti.request_method}" data-auth="{$ti.auth_required}">{$ti.title}（{$ti.name}）</option>
+            {/volist}
+          </select>
+        </div>
+        <div class="layui-input-inline" style="width:120px">
+          <select name="reqMethod" id="reqMethod" lay-filter="reqMethod">
+            <option value="GET" selected>GET</option>
+            <option value="POST">POST</option>
+          </select>
+        </div>
+        <button type="button" class="pear-btn pear-btn-primary" id="btnDebug"><i class="layui-icon layui-icon-play"></i> 发起请求</button>
+      </div>
+    </form>
+    <div class="layui-form" style="margin-top:14px">
+      <table class="layui-table" style="margin:0" id="paramTable">
+        <thead><tr><th style="width:180px">参数名称</th><th style="width:300px">参数值</th><th>操作</th></tr></thead>
+        <tbody id="paramRows"></tbody>
+      </table>
+      <div id="paramTip" style="color:#999;font-size:13px;padding:10px 0">请先选择接口</div>
+    </div>
+    <div style="margin-top:16px">
+      <div style="margin-bottom:8px;color:#333;font-weight:600">返回结果</div>
+      <pre id="debugResult" style="background:#0f1530;color:#9fe8c0;border-radius:8px;padding:14px;font-size:13px;min-height:60px;white-space:pre-wrap;word-break:break-all">暂无结果</pre>
+    </div>
+  </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+<script>
+layui.use(['form', 'layer'], function () {
+    var form = layui.form;
+    var $ = layui.$;
+    var sel = document.getElementById('debugIface');
+    var rows = document.getElementById('paramRows');
+    var tip = document.getElementById('paramTip');
+    var result = document.getElementById('debugResult');
+    var MY_KEY = {$user.api_key|json_encode|raw};
+    var TEST_PARAMS = {$testParamsJson|raw};
+
+    // 渲染接口参数行（需要密钥的接口固定显示 API秘钥 输入框）
+    function renderParams(ifaceId) {
+        var params = TEST_PARAMS[ifaceId] || [];
+        var opt = sel.querySelector('option[value="' + ifaceId + '"]');
+        var needAuth = opt && opt.getAttribute('data-auth') === '1';
+        var html = '';
+        if (needAuth) {
+            html += '<tr><td>apikey <span style="color:red">*</span></td><td><input class="layui-input" data-key="api_key" value="' + MY_KEY + '" placeholder="你的API秘钥"></td><td style="color:#999;font-size:12px">你的API秘钥</td></tr>';
+        }
+        params.forEach(function (p) {
+            html += '<tr><td>' + p.name + (p.required == 1 ? ' <span style="color:red">*</span>' : '') + '</td><td><input class="layui-input" data-key="' + p.name + '" placeholder="' + (p.desc || '') + '"></td><td style="color:#999;font-size:12px">' + (p.desc || '') + '</td></tr>';
+        });
+        rows.innerHTML = html;
+        tip.textContent = (params.length || needAuth) ? '' : '该接口未登记参数，无需填写';
+    }
+
+    // 按接口支持的请求方式重建「请求方式」下拉（接口不支持的方式不显示）
+    function renderMethods(ifaceId) {
+        var opt = ifaceId ? sel.querySelector('option[value="' + ifaceId + '"]') : null;
+        var raw = (opt ? (opt.getAttribute('data-method') || '') : '').toUpperCase();
+        var list = raw.split(',').map(function (s) { return s.trim(); }).filter(function (s) {
+            return s === 'GET' || s === 'POST';
+        });
+        if (!list.length) list = ['GET'];
+        var msel = document.getElementById('reqMethod');
+        var html = '';
+        list.forEach(function (m, i) {
+            html += '<option value="' + m + '"' + (i === 0 ? ' selected' : '') + '>' + m + '</option>';
+        });
+        msel.innerHTML = html;
+        form.render('select');
+    }
+
+    // layui 渲染后的下拉选择事件（用户点击选择时触发）
+    form.on('select(debugIface)', function (data) {
+        if (!data.value) {
+            rows.innerHTML = '';
+            tip.textContent = '请先选择接口';
+            renderMethods('');
+            return;
+        }
+        renderParams(data.value);
+        renderMethods(data.value);
+    });
+
+    // 兜底：兼容原生 change（部分环境）
+    sel.addEventListener('change', function () {
+        if (sel.value) {
+            renderParams(sel.value);
+            renderMethods(sel.value);
+        }
+    });
+
+    // 发起请求
+    $('#btnDebug').on('click', function () {
+        var opt = sel.options[sel.selectedIndex];
+        if (!opt || !opt.value) {
+            layui.layer.msg('请先选择接口');
+            return;
+        }
+        var name = opt.getAttribute('data-name');
+        var method = document.getElementById('reqMethod').value || 'GET';
+        var qs = [];
+        var hasKey = false;
+        rows.querySelectorAll('input[data-key]').forEach(function (inp) {
+            var k = inp.getAttribute('data-key');
+            if (k === 'api_key') hasKey = true;
+            if (inp.value.trim() !== '') qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(inp.value.trim()));
+        });
+        // 密钥走参数，不放请求头：一旦接口 302 跳到第三方 CDN（type=img / jpg / video），
+        // 带自定义头的 fetch 会被浏览器判为 CORS 失败并抛 Failed to fetch（文档页在线测试不带自定义头，所以正常）
+        // 需要密钥的接口已在上方渲染 apikey 输入框，这里只在没有该输入框时才补默认密钥，避免同一参数出现两次
+        if (!hasKey && MY_KEY) qs.push('api_key=' + encodeURIComponent(MY_KEY));
+        var url = '/api/' + name + (method == 'GET' && qs.length ? '?' + qs.join('&') : '');
+        var opts = { method: method };
+        if (method == 'POST' && qs.length) {
+            opts.headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+            opts.body = qs.join('&');
+        }
+        result.textContent = '请求中…';
+        fetch(url, opts).then(function (r) {
+            var ct = (r.headers.get('Content-Type') || '').toLowerCase();
+            if (ct.indexOf('image/') === 0) {
+                return r.blob().then(function (b) {
+                    result.style.maxHeight = 'none';
+                    result.style.overflow = 'visible';
+                    result.innerHTML = '';
+                    var img = document.createElement('img');
+                    img.src = URL.createObjectURL(b);
+                    img.alt = '响应图片';
+                    img.style.maxWidth = '100%';
+                    img.style.maxHeight = '360px';
+                    img.style.border = '1px solid #ddd';
+                    img.style.background = '#fff';
+                    result.appendChild(img);
+                    var tip = document.createElement('div');
+                    tip.style.marginTop = '8px';
+                    tip.style.color = '#9fe8c0';
+                    tip.style.fontSize = '12px';
+                    tip.textContent = '响应类型：' + (ct || 'image/png') + '，共 ' + b.size + ' 字节（图片响应已直接渲染）';
+                    result.appendChild(tip);
+                    return null;
+                });
+            }
+            if (ct.indexOf('video/') === 0) {
+                return r.blob().then(function (b) {
+                    result.style.maxHeight = 'none';
+                    result.style.overflow = 'visible';
+                    result.innerHTML = '';
+                    var v = document.createElement('video');
+                    v.src = URL.createObjectURL(b);
+                    v.controls = true;
+                    v.style.maxWidth = '100%';
+                    v.style.maxHeight = '360px';
+                    v.style.border = '1px solid #ddd';
+                    v.style.background = '#000';
+                    result.appendChild(v);
+                    var tip = document.createElement('div');
+                    tip.style.marginTop = '8px';
+                    tip.style.color = '#9fe8c0';
+                    tip.style.fontSize = '12px';
+                    tip.textContent = '响应类型：' + ct + '，共 ' + b.size + ' 字节（视频响应已直接渲染）';
+                    result.appendChild(tip);
+                    return null;
+                });
+            }
+            return r.text();
+        }).then(function (t) {
+            if (t === null) return;
+            try { result.textContent = JSON.stringify(JSON.parse(t), null, 2); }
+            catch (e) { result.textContent = t; }
+        }).catch(function () { result.textContent = '请求失败（网关不可达或超时）'; });
+    });
+});
+</script>
+</body>
+</html>

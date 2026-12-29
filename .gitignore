@@ -1,0 +1,28 @@
+# 依赖与运行时
+/vendor/
+/runtime/
+/public/storage/
+/uploads/
+
+# 环境与本地配置
+.env
+.env.local
+
+# 备份与临时文件
+*.bak
+*.bak_*
+*.old
+*.tmp
+*.log
+*.zip
+*.tar.gz
+
+# 截图与文档
+ScreenShot_*.png
+*.docx
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

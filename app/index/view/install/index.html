@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安装向导 - 启科API接口管理系统</title>
+<style>
+:root{
+  --pri:#2563eb; --pri-d:#1d4ed8; --ok:#16a34a; --warn:#f59e0b; --err:#dc2626;
+  --bg:#f1f5f9; --card:#ffffff; --txt:#1e293b; --sub:#64748b; --line:#e2e8f0;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);
+  background-image:radial-gradient(circle at 12% 8%,#dbeafe 0,transparent 42%),radial-gradient(circle at 88% 92%,#e0e7ff 0,transparent 40%);
+  min-height:100vh;padding:32px 16px}
+.wrap{max-width:920px;margin:0 auto}
+.head{text-align:center;margin-bottom:26px}
+.head h1{margin:0 0 8px;font-size:26px;letter-spacing:.5px}
+.head p{margin:0;color:var(--sub);font-size:13px}
+.steps{display:flex;justify-content:center;gap:8px;margin:22px 0 26px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);
+  color:var(--sub);font-size:13px}
+.step.on{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 6px 18px rgba(37,99,235,.25)}
+.step.done{background:#ecfdf5;border-color:#bbf7d0;color:#15803d}
+.step .n{width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;font-size:12px}
+.step.on .n{background:rgba(255,255,255,.22)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 10px 30px rgba(15,23,42,.06);display:none}
+.card.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card h2{margin:0 0 6px;font-size:18px}
+.card .tip{margin:0 0 18px;color:var(--sub);font-size:13px;line-height:1.7}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:11px 8px;border-bottom:1px solid #f1f5f9}
+td:last-child{text-align:right;white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.ok-t{color:var(--ok)} .warn-t{color:var(--warn)} .err-t{color:var(--err)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+label{display:block;font-size:13px;color:#334155;margin-bottom:6px;font-weight:600}
+label em{color:var(--err);font-style:normal;margin-left:2px}
+input[type=text],input[type=password],select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;outline:none;
+  background:#fff;color:var(--txt);transition:.15s}
+input:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.hint{font-size:12px;color:var(--sub);margin-top:5px;line-height:1.6}
+.sub-title{margin:22px 0 10px;padding-top:18px;border-top:1px dashed #e2e8f0;font-size:13px;font-weight:700;color:#334155}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.actions{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px;flex-wrap:wrap}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 22px;font-size:14px;font-weight:600;transition:.15s}
+button:disabled{opacity:.55;cursor:not-allowed}
+.btn-p{background:var(--pri);color:#fff}
+.btn-p:hover:not(:disabled){background:var(--pri-d)}
+.btn-g{background:#f1f5f9;color:#334155}
+.btn-g:hover{background:#e2e8f0}
+.msg{border-radius:10px;padding:10px 14px;font-size:13px;margin-top:14px;display:none;line-height:1.6}
+.msg.on{display:block}
+.msg.ok{background:#ecfdf5;color:#15803d;border:1px solid #bbf7d0}
+.msg.err{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.msg.info{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.check-line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #f1f5f9}
+.check-line input{width:16px;height:16px}
+.finish{text-align:center;padding:16px 0 4px}
+.finish .ico{width:64px;height:64px;border-radius:50%;background:#ecfdf5;color:#16a34a;display:flex;align-items:center;justify-content:center;
+  font-size:30px;margin:0 auto 16px}
+.finish h3{margin:0 0 8px;font-size:20px}
+.finish .url{display:inline-block;margin:14px 0 6px;padding:11px 20px;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;
+  font-family:Consolas,monospace;font-size:13px;color:#0f172a;word-break:break-all}
+.finish .warn{margin-top:18px;font-size:13px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 16px;text-align:left;line-height:1.8}
+.foot{text-align:center;color:#94a3b8;font-size:12px;margin-top:22px}
+.loading{display:none;margin-top:14px;font-size:13px;color:var(--sub)}
+.loading.on{display:flex;align-items:center;gap:9px}
+.spin{width:15px;height:15px;border:2px solid #cbd5e1;border-top-color:var(--pri);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.card{padding:20px}body{padding:20px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>启科API接口管理系统 · 安装向导</h1>
+    <p>当前 PHP 版本：{$phpVersion}　|　共 3 步，约 2 分钟完成</p>
+  </div>
+
+  <div class="steps">
+    <div class="step on" id="s1"><span class="n">1</span>环境检测</div>
+    <div class="step" id="s2"><span class="n">2</span>数据库配置</div>
+    <div class="step" id="s3"><span class="n">3</span>站点与管理员</div>
+  </div>
+
+  <!-- 步骤 1 -->
+  <div class="card on" id="c1">
+    <h2>环境检测</h2>
+    <p class="tip">红色项为必须满足的条件，未通过将无法继续安装。</p>
+    <table>
+      {volist name="checks" id="c"}
+      <tr>
+        <td>
+          {if $c.ok}<span class="dot" style="background:#16a34a"></span>{elseif $c.blocking}<span class="dot" style="background:#dc2626"></span>{else}<span class="dot" style="background:#f59e0b"></span>{/if}
+          {$c.name}
+        </td>
+        <td class="{if $c.ok}ok-t{elseif $c.blocking}err-t{else}warn-t{/if}">{$c.current}</td>
+      </tr>
+      {/volist}
+    </table>
+    <div class="msg {if $blocking > 0}err on{/if}" id="m1">
+      有 {$blocking} 项必须条件未满足，请先在服务器上处理后再继续。
+    </div>
+    <div class="actions">
+      <span class="hint">提示：安装前请确认已备份服务器与数据库。</span>
+      <button class="btn-p" id="next1" {if $blocking > 0}disabled{/if}>下一步：数据库配置</button>
+    </div>
+  </div>
+
+  <!-- 步骤 2 -->
+  <div class="card" id="c2">
+    <h2>数据库配置</h2>
+    <p class="tip">填写 MySQL 连接信息。数据库不存在时，安装程序会尝试自动创建（需要账号有建库权限）。</p>
+    <div class="grid">
+      <div>
+        <label>数据库地址<em>*</em></label>
+        <input type="text" id="db_host" value="{$env.db_host}" placeholder="localhost">
+      </div>
+      <div>
+        <label>端口<em>*</em></label>
+        <input type="text" id="db_port" value="{$env.db_port}" placeholder="3306">
+      </div>
+      <div>
+        <label>数据库名<em>*</em></label>
+        <input type="text" id="db_name" value="{$env.db_name}" placeholder="例如 api_system">
+      </div>
+      <div>
+        <label>表前缀</label>
+        <input type="text" id="db_prefix" value="{$env.db_prefix}" placeholder="ea8_">
+        <div class="hint">建议保持默认；多个系统共用一个库时才需要修改。</div>
+      </div>
+      <div>
+        <label>数据库用户名<em>*</em></label>
+        <input type="text" id="db_user" value="{$env.db_user}" placeholder="root">
+      </div>
+      <div>
+        <label>数据库密码</label>
+        <input type="password" id="db_pass" value="{$env.db_pass}" placeholder="留空表示无密码">
+      </div>
+      <div class="full">
+        <label class="check-line"><input type="checkbox" id="cover">
+          <span>覆盖安装（库中已有本系统数据表时勾选，<b>会清空原有系统数据</b>）</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="sub-title">Redis 缓存（可选）</div>
+    <p class="tip" style="margin:0 0 12px">留空地址则使用文件缓存（不依赖 Redis）；填写后会先测试连接，密码错误会直接提示。</p>
+    <div class="grid">
+      <div>
+        <label>Redis 地址</label>
+        <input type="text" id="redis_host" placeholder="127.0.0.1">
+      </div>
+      <div>
+        <label>Redis 密码</label>
+        <input type="password" id="redis_pass" placeholder="无密码留空">
+      </div>
+      <div>
+        <label>端口</label>
+        <input type="text" id="redis_port" value="6379">
+      </div>
+      <div>
+        <label>库号</label>
+        <input type="text" id="redis_db" value="0">
+      </div>
+    </div>
+
+    <div class="msg" id="m2"></div>
+    <div class="loading" id="l2"><span class="spin"></span>正在测试连接…</div>
+    <div class="actions">
+      <button class="btn-g" id="prev2">上一步</button>
+      <div class="row">
+        <button class="btn-g" id="testdb">测试连接</button>
+        <button class="btn-p" id="next2">下一步：站点与管理员</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 步骤 3 -->
+  <div class="card" id="c3">
+    <h2>站点与管理员</h2>
+    <p class="tip">后台地址后缀用于隐藏默认入口，建议使用不易猜到的字母数字组合。</p>
+    <div class="grid">
+      <div>
+        <label>站点名称</label>
+        <input type="text" id="site_name" placeholder="API 管理系统">
+        <div class="hint">显示在前台首页与后台标题。</div>
+      </div>
+      <div>
+        <label>ICP 备案号</label>
+        <input type="text" id="site_beian" placeholder="没有可留空">
+      </div>
+      <div>
+        <label>后台地址后缀<em>*</em></label>
+        <input type="text" id="admin_url" value="" placeholder="例如 qike2026">
+        <div class="hint">只能字母或数字，2~30 位。安装后后台地址为：域名/后缀/</div>
+      </div>
+      <div>
+        <label>管理员账号<em>*</em></label>
+        <input type="text" id="username" value="admin" placeholder="至少 4 位">
+      </div>
+      <div>
+        <label>管理员密码<em>*</em></label>
+        <input type="password" id="password" placeholder="至少 8 位，含字母和数字">
+      </div>
+    </div>
+    <div class="msg" id="m3"></div>
+    <div class="loading" id="l3"><span class="spin"></span>正在安装，请勿关闭页面…</div>
+    <div class="actions">
+      <button class="btn-g" id="prev3">上一步</button>
+      <button class="btn-p" id="doInstall">开始安装</button>
+    </div>
+  </div>
+
+  <!-- 完成 -->
+  <div class="card" id="c4">
+    <div class="finish">
+      <div class="ico">✓</div>
+      <h3>安装完成</h3>
+      <p class="tip" style="margin-bottom:0">系统已就绪，现在可以登录后台开始配置了。</p>
+      <div class="url" id="adminLink"></div>
+      <p class="tip" style="margin:8px 0 0;font-size:12px">如果地址无法访问，请确认站点伪静态已开启（ThinkPHP 规则）。</p>
+      <p class="tip" style="margin:4px 0 0;font-size:12px">缓存驱动（文件 / Redis）可在后台「API管理 → 系统配置 → 缓存设置」中随时切换。</p>
+      <div class="warn">
+        <b>安全提醒（务必执行）：</b><br>
+        1. 安装完成后请删除或重命名 <code>app/index/controller/Install.php</code> 与 <code>config/install/sql/</code> 目录；<br>
+        2. 确认根目录存在 <code>config/install/lock/install.lock</code>，可阻止再次进入安装页；<br>
+        3. 删除 <code>.env.bak.*</code> 备份文件，避免数据库密码泄露。
+      </div>
+      <div style="margin-top:20px">
+        <button class="btn-p" onclick="location.href=adminLinkText">进入后台登录</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">启科API接口管理系统 · 安装向导</div>
+</div>
+
+<script>
+var adminLinkText = '';
+function q(id){ return document.getElementById(id); }
+function show(n){
+  [1,2,3,4].forEach(function(i){
+    q('c'+i).className = 'card' + (i===n ? ' on' : '');
+  });
+  [1,2,3].forEach(function(i){
+    var s=q('s'+i); s.className='step' + (i===n?' on':(i<n?' done':''));
+  });
+}
+function tip(el, type, text){
+  el.className = 'msg on ' + type;
+  el.innerHTML = text;
+}
+function hide(el){ el.className='msg'; }
+
+q('next1').onclick = function(){ show(2); };
+q('prev2').onclick = function(){ show(1); };
+q('next2').onclick = function(){
+  var err = checkDb();
+  if(err){ tip(q('m2'),'err',err); return; }
+  hide(q('m2')); show(3);
+};
+q('prev3').onclick = function(){ show(2); };
+
+function checkDb(){
+  var host=q('db_host').value.trim(), name=q('db_name').value.trim(), user=q('db_user').value.trim();
+  if(!host) return '请填写数据库地址';
+  if(!name) return '请填写数据库名';
+  if(!user) return '请填写数据库用户名';
+  if(!/^[A-Za-z0-9_]{1,64}$/.test(name)) return '数据库名只能包含字母、数字和下划线';
+  if(!/^[A-Za-z0-9_]{0,20}$/.test(q('db_prefix').value.trim())) return '表前缀只能包含字母、数字和下划线';
+  var rHost = q('redis_host').value.trim();
+  if(rHost && !/^[A-Za-z0-9_.\-:]{1,64}$/.test(rHost)) return 'Redis 地址格式不正确';
+  return '';
+}
+
+q('testdb').onclick = function(){
+  var err = checkDb();
+  if(err){ tip(q('m2'),'err',err); return; }
+  hide(q('m2'));
+  q('l2').className='loading on';
+  var fd = new FormData();
+  fd.append('step','testdb');
+  fd.append('db_host',q('db_host').value.trim());
+  fd.append('db_port',q('db_port').value.trim());
+  fd.append('db_name',q('db_name').value.trim());
+  fd.append('db_user',q('db_user').value.trim());
+  fd.append('db_pass',q('db_pass').value);
+  fetch(location.pathname, {method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}, body:fd})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      q('l2').className='loading';
+      tip(q('m2'), d.code==1?'ok':'err', d.msg);
+    })
+    .catch(function(){
+      q('l2').className='loading';
+      tip(q('m2'),'err','请求失败，请检查站点是否可正常访问');
+    });
+};
+
+q('doInstall').onclick = function(){
+  var err = checkDb();
+  if(err){ tip(q('m3'),'err',err); show(2); tip(q('m2'),'err',err); return; }
+
+  var adminUrl=q('admin_url').value.trim();
+  var username=q('username').value.trim();
+  var password=q('password').value;
+
+  if(!/^[A-Za-z0-9]{2,30}$/.test(adminUrl)){ tip(q('m3'),'err','后台地址后缀只能包含字母和数字，长度 2~30 位'); return; }
+  if(!/^[A-Za-z0-9_]{4,30}$/.test(username)){ tip(q('m3'),'err','管理员账号只能包含字母、数字和下划线，长度 4~30 位'); return; }
+  if(password.length<8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)){ tip(q('m3'),'err','管理员密码至少 8 位，且必须同时包含字母和数字'); return; }
+
+  hide(q('m3'));
+  q('l3').className='loading on';
+  q('doInstall').disabled = true;
+
+  var fd = new FormData();
+  fd.append('step','install');
+  fd.append('db_host',q('db_host').value.trim());
+  fd.append('db_port',q('db_port').value.trim());
+  fd.append('db_name',q('db_name').value.trim());
+  fd.append('db_user',q('db_user').value.trim());
+  fd.append('db_pass',q('db_pass').value);
+  fd.append('db_prefix',q('db_prefix').value.trim());
+  fd.append('cover',q('cover').checked?'1':'0');
+  fd.append('admin_url',adminUrl);
+  fd.append('username',username);
+  fd.append('password',password);
+  fd.append('site_name',q('site_name').value.trim());
+  fd.append('site_beian',q('site_beian').value.trim());
+  fd.append('redis_host',q('redis_host').value.trim());
+  fd.append('redis_port',q('redis_port').value.trim());
+  fd.append('redis_pass',q('redis_pass').value);
+  fd.append('redis_db',q('redis_db').value.trim());
+
+  fetch(location.pathname, {method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}, body:fd})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      q('l3').className='loading';
+      q('doInstall').disabled = false;
+      if(d.code==1){
+        adminLinkText = d.url || ('/' + adminUrl + '/');
+        q('adminLink').innerText = location.origin + adminLinkText;
+        show(4);
+      }else{
+        tip(q('m3'),'err', d.msg || '安装失败');
+      }
+    })
+    .catch(function(){
+      q('l3').className='loading';
+      q('doInstall').disabled = false;
+      tip(q('m3'),'err','请求失败，请检查站点是否可正常访问');
+    });
+};
+</script>
+</body>
+</html>

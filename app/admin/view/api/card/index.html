@@ -1,0 +1,47 @@
+<div class="layuimini-container">
+    <div class="layuimini-main">
+        <div class="layui-card" style="margin-bottom:12px">
+            <div class="layui-card-body">
+                <form class="layui-form layui-form-pane" id="cardGenForm" lay-filter="cardGenForm">
+                    <div class="layui-form-item" style="margin-bottom:0">
+                        <div class="layui-inline">
+                            <label class="layui-form-label">生成数量</label>
+                            <div class="layui-input-inline" style="width:120px">
+                                <input type="number" name="num" class="layui-input" min="1" max="200" value="10" lay-verify="required|number" placeholder="1-200">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">面额(元)</label>
+                            <div class="layui-input-inline" style="width:120px">
+                                <input type="text" name="amount" class="layui-input" value="10" lay-verify="required" placeholder="如 10 / 50.5">
+                            </div>
+                        </div>
+                        <div class="layui-inline" style="min-width:220px">
+                            <label class="layui-form-label">备注</label>
+                            <div class="layui-input-inline" style="width:200px">
+                                <input type="text" name="remark" class="layui-input" placeholder="批次备注（可选）">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <button class="layui-btn layui-btn-normal" id="cardGenBtn" type="button"><i class="fa fa-plus"></i> 生成卡密</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="layui-card" style="margin-bottom:12px">
+            <div class="layui-card-body" style="font-size:13px;color:#666">
+                卡密总计：<span style="color:#2d8cf0;font-weight:bold">{$stat.total}</span> 张
+                &nbsp;|&nbsp; 未使用：<span style="color:#67c23a;font-weight:bold">{$stat.unused}</span> 张
+                &nbsp;|&nbsp; 已使用：<span style="color:#909399;font-weight:bold">{$stat.used}</span> 张
+                &nbsp;|&nbsp; 未使用面额合计：<span style="color:#ff5722;font-weight:bold">¥{$stat.sum}</span>
+            </div>
+        </div>
+
+        <table id="currentTable" class="layui-table layui-hide"
+               data-auth-delete="{:auth('api.card/delete')}"
+               lay-filter="currentTable">
+        </table>
+    </div>
+</div>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>API日志 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}
+.pagination{display:inline-flex;margin:0;padding:0;list-style:none;gap:6px;flex-wrap:wrap}
+.pagination li{list-style:none}
+.pagination a,.pagination span{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 10px;border-radius:6px;background:#fff;border:1px solid #e2e8f0;color:#606266;font-size:13px;line-height:1;text-decoration:none;box-sizing:border-box;transition:border-color .2s,color .2s,background .2s}
+.pagination a:hover{border-color:#2d8cf0;color:#2d8cf0}
+.pagination .active span{background:#2d8cf0;border-color:#2d8cf0;color:#fff;cursor:default}
+.pagination .disabled span{color:#c0c4cc;background:#f5f7fa;cursor:not-allowed}
+/* 手机端：表格横向滚动，防止多列被挤压换行 */
+@media (max-width: 640px){
+  .layui-table-form{display:block;overflow-x:auto;white-space:nowrap}
+}
+.log-filter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.log-filter .layui-input{width:180px;display:inline-block}
+</style>
+</head>
+<body class="pear-container">
+<div class="layui-card">
+  <div class="layui-card-header">API日志 - 保存最长为30天</div>
+  <div class="layui-card-body">
+    <form class="log-filter" method="get" action="/user/panel">
+      <input type="hidden" name="p" value="api_log">
+      <input type="text" class="layui-input" name="kw" placeholder="接口名称" value="{$logKw}">
+      <input type="text" class="layui-input" name="name" placeholder="接口标识" value="{$logName}">
+      <input type="text" class="layui-input" name="ip" placeholder="请求IP" value="{$logIp}">
+      <button type="submit" class="pear-btn pear-btn-primary">查询</button>
+      <a class="pear-btn" href="/user/panel?p=api_log">重置</a>
+    </form>
+    <table class="layui-table layui-table-form">
+      <thead>
+        <tr><th>ID</th><th>接口名称</th><th>接口标识</th><th>接口地址</th><th>请求IP</th><th>状态</th><th>请求时间</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {if count($logs) > 0}
+        {volist name="logs" id="log"}
+        <tr>
+          <td>{$log.id}</td>
+          <td>{$log.interface_title}</td>
+          <td style="color:#666">{$log.interface_name}</td>
+          <td style="color:#2d8cf0">/api/{$log.interface_name}</td>
+          <td style="color:#999">{$log.ip|default='-'}</td>
+          <td>{if $log.success}<span class="layui-badge layui-bg-green">成功</span>{else /}<span class="layui-badge layui-bg-red">失败</span>{/if}</td>
+          <td style="color:#999">{$log.create_time|date='Y-m-d H:i:s'}</td>
+          <td><a class="pear-btn pear-btn-sm pear-btn-primary" href="javascript:;" onclick="viewLog({$log.id})">详情</a></td>
+        </tr>
+        {/volist}
+        {else /}
+        <tr><td colspan="8" style="text-align:center;color:#999;padding:30px 0">哇哦没发现数据哟 T^T</td></tr>
+        {/if}
+      </tbody>
+    </table>
+    <div style="margin-top:14px;text-align:center">{$logsPage|raw}</div>
+  </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+<script>
+function escLog(s) {
+  s = (s == null ? '' : String(s));
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function viewLog(id) {
+  fetch('/user/apiLogDetail?id=' + id).then(function (r) { return r.json(); }).then(function (res) {
+    if (res.code !== 0) { layer.msg(res.msg || '加载失败'); return; }
+    var d = res.data;
+    var html =
+      '<div style="padding:18px 22px;line-height:1.9;font-size:13px;max-height:70vh;overflow:auto">' +
+      '<table class="layui-table" style="margin:0">' +
+      '<tr><td style="width:120px;color:#999">接口</td><td>' + escLog(d.interface_name) + '</td></tr>' +
+      '<tr><td style="color:#999">AppKey</td><td style="word-break:break-all">' + escLog(d.app_key || '-') + '</td></tr>' +
+      '<tr><td style="color:#999">请求参数</td><td><pre style="white-space:pre-wrap;word-break:break-all;background:#f7f8fa;padding:10px;border-radius:4px;margin:0;max-height:220px;overflow:auto">' + escLog(d.request_params) + '</pre></td></tr>' +
+      '<tr><td style="color:#999">返回码</td><td>' + escLog(d.response_code) + '</td></tr>' +
+      '<tr><td style="color:#999">返回信息</td><td>' + escLog(d.response_msg || '-') + '</td></tr>' +
+      '<tr><td style="color:#999">耗时</td><td>' + escLog(d.response_time) + ' ms</td></tr>' +
+      '<tr><td style="color:#999">请求IP</td><td>' + escLog(d.ip || '-') + '</td></tr>' +
+      '<tr><td style="color:#999">UA</td><td style="word-break:break-all">' + escLog(d.user_agent || '-') + '</td></tr>' +
+      '<tr><td style="color:#999">时间</td><td>' + escLog(d.create_time) + '</td></tr>' +
+      '</table></div>';
+    layer.open({ type: 1, title: '日志详情 #' + d.id, area: ['660px', 'auto'], content: html, shadeClose: true });
+  }).catch(function () { layer.msg('加载失败'); });
+}
+</script>
+</body>
+</html>

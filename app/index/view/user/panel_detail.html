@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>明细 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}
+/* 手机端：表格横向滚动，防止多列被挤压换行 */
+@media (max-width: 640px){
+  .layui-table-form{display:block;overflow-x:auto;white-space:nowrap}
+}
+</style>
+</head>
+<body class="pear-container">
+<div class="layui-card">
+  <div class="layui-card-header">余额明细</div>
+  <div class="layui-card-body">
+    <table class="layui-table layui-table-form">
+      <thead>
+        <tr><th>用户账户</th><th>消费类型</th><th>消费明细</th><th>变更余额</th><th>变更前余额</th><th>变更后余额</th><th>消费时间</th></tr>
+      </thead>
+      <tbody>
+        {if count($balanceLogs) > 0}
+        {volist name="balanceLogs" id="log"}
+        <tr>
+          <td>{$user.username}</td>
+          <td>{$log.type_text}</td>
+          <td style="color:#666">{$log.remark|default='-'}</td>
+          <td style="color:{if $log.amount>=0}#16a085{else /}#ff5722{/if}">{if $log.amount>0}+{/if}{$log.amount}</td>
+          <td>{$log.balance_before}</td>
+          <td>{$log.balance_after}</td>
+          <td style="color:#999">{$log.create_time|date='Y-m-d H:i:s'}</td>
+        </tr>
+        {/volist}
+        {else /}
+        <tr><td colspan="7" style="text-align:center;color:#999;padding:30px 0">哇哦没发现数据哟 T^T</td></tr>
+        {/if}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="layui-card">
+  <div class="layui-card-header">API日志</div>
+  <div class="layui-card-body">
+    <table class="layui-table layui-table-form">
+      <thead>
+        <tr><th>ID</th><th>接口名称</th><th>接口地址</th><th>请求IP</th><th>状态码</th><th>请求时间</th></tr>
+      </thead>
+      <tbody>
+        {if count($logs) > 0}
+        {volist name="logs" id="log"}
+        <tr>
+          <td>{$log.id}</td>
+          <td>{$log.interface_name}</td>
+          <td style="color:#2d8cf0">/api/{$log.interface_name}</td>
+          <td style="color:#999">{$log.ip|default='-'}</td>
+          <td>{if $log.code==200}<span class="layui-badge layui-bg-green">{$log.code}</span>{else /}<span class="layui-badge">{$log.code}</span>{/if}</td>
+          <td style="color:#999">{$log.create_time|date='Y-m-d H:i:s'}</td>
+        </tr>
+        {/volist}
+        {else /}
+        <tr><td colspan="6" style="text-align:center;color:#999;padding:30px 0">哇哦没发现数据哟 T^T</td></tr>
+        {/if}
+      </tbody>
+    </table>
+  </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+</body>
+</html>

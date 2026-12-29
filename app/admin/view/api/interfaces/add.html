@@ -1,0 +1,393 @@
+<div class="layuimini-container">
+    <form id="app-form" class="layui-form layuimini-form">
+
+        <div class="layui-tab layui-tab-brief" lay-filter="interfaceTab">
+            <ul class="layui-tab-title">
+                <li class="layui-this">基础信息</li>
+                <li>转发参数</li>
+                <li>请求参数</li>
+                <li>返回参数</li>
+                <li>计费模式</li>
+            </ul>
+            <div class="layui-tab-content">
+
+                <!-- 基础信息 -->
+                <div class="layui-tab-item layui-show">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">API名称</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="title" class="layui-input" lay-verify="required" lay-reqtext="请输入API名称" placeholder="请输入API名称">
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">接口分类</label>
+                        <div class="layui-input-block">
+                            <select name="cate_id" lay-verify="required" lay-reqtext="请选择接口分类">
+                                <option value="">请选择分类</option>
+                                {volist name='cateList' id='vo'}
+                                <option value="{$vo.id}">{$vo.title}</option>
+                                {/volist}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">接口类型</label>
+                        <div class="layui-input-block">
+                            <input type="radio" name="type" value="1" title="本地接口" lay-filter="type" checked>
+                            <input type="radio" name="type" value="2" title="套用接口" lay-filter="type">
+                            <tip>本地接口: 填 PHP 实现类 | 套用接口: 填上游目标URL，可选填本地实现类</tip>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">接口唯一标识</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="name" class="layui-input" lay-verify="required" lay-reqtext="请输入接口唯一标识" placeholder="接口唯一标识，如 hitokoto，可修改" id="iface-name">
+                            <tip>将作为 /api/ 后的 URL 路径，全局唯一</tip>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">接口图标</label>
+                        <div class="layui-input-block layuimini-upload">
+                            <input name="icon" class="layui-input layui-col-xs6" placeholder="接口图标（建议正方形图片）" value="">
+                            <div class="layuimini-upload-btn">
+                                <span><a class="layui-btn" data-upload="icon" data-upload-number="one" data-upload-exts="png|jpg|ico|jpeg|webp|svg|gif" data-upload-icon="image" data-upload-mimetype="image/*"><i class="fa fa-upload"></i> 上传</a></span>
+                                <span><a class="layui-btn layui-btn-normal" id="select_icon" data-upload-select="icon" data-upload-number="one"><i class="fa fa-list"></i> 选择</a></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item layui-form-text">
+                        <label class="layui-form-label">接口简介</label>
+                        <div class="layui-input-block">
+                            <textarea name="description" class="layui-textarea" placeholder="接口功能介绍，将展示在前台文档"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">请求方式</label>
+                        <div class="layui-input-block">
+                            <input type="checkbox" name="request_method[]" value="GET" title="GET" checked>
+                            <input type="checkbox" name="request_method[]" value="POST" title="POST">
+                            <tip>可同时勾选 GET 和 POST，勾选后两种请求方式均可调用</tip>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">接口权重</label>
+                        <div class="layui-input-block">
+                            <input type="number" name="sort" class="layui-input" lay-affix="number" placeholder="数字越小越靠前" value="0">
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">实名要求</label>
+                        <div class="layui-input-block">
+                            <input type="radio" name="need_certify" value="1" title="需要实名">
+                            <input type="radio" name="need_certify" value="0" title="无需实名" checked>
+                            <tip>需实名：用户完成支付宝实名认证后才能调用该接口</tip>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">状态</label>
+                        <div class="layui-input-block">
+                            <input type="radio" name="status" value="1" title="启用" checked>
+                            <input type="radio" name="status" value="0" title="禁用">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 转发参数 -->
+                <div class="layui-tab-item" id="tab-forward">
+                    <div class="layui-form-item fwd-field">
+                        <label class="layui-form-label">转发目标URL</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="target_url" class="layui-input" placeholder="转发类型：上游完整URL，如 https://v1.hitokoto.cn/" id="fwd-url">
+                            <tip class="fwd-tip">套用接口填上游完整 URL；本地接口请填实现类</tip>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item iface-field">
+                        <label class="layui-form-label">本地实现类</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="handler" class="layui-input" placeholder="如 app\api\handler\Hitokoto 或 app\api\handler\IpLocation">
+                            <tip class="iface-tip">填写 app/api/handler 目录下的 PHP 实现类名；套用接口填写后优先走本地文件（可自由修改返回逻辑），留空则按转发处理</tip>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item fwd-field">
+                        <label class="layui-form-label">上游请求头</label>
+                        <div class="layui-input-block">
+                            <textarea name="target_headers" class="layui-textarea" rows="2" placeholder='[{"name":"Authorization","value":"Bearer xxxx"}]'></textarea>
+                            <tip class="fwd-tip">转发时附加到上游的请求头（JSON 数组），如上游需要鉴权 Key 时配置</tip>
+                        </div>
+                    </div>
+                    <div class="layui-form-item fwd-field">
+                        <label class="layui-form-label">成功状态码</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="success_code" class="layui-input" placeholder="如 200（留空默认 200,1000）">
+                            <tip class="fwd-tip">上游返回此状态码视为调用成功，多个用英文逗号分隔；仅套用接口生效</tip>
+                        </div>
+                    </div>
+                    <div class="layui-form-item fwd-field">
+                        <label class="layui-form-label">成功判定字段</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="success_field" class="layui-input" placeholder="如 code（留空默认 code）">
+                            <tip class="fwd-tip">上游响应中表示状态的字段名，如 code / status / ret / errno / success；仅套用接口生效</tip>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">转发超时(秒)</label>
+                        <div class="layui-input-block">
+                            <input type="number" name="timeout" class="layui-input" lay-affix="number" placeholder="转发超时时间" value="10">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 请求参数 -->
+                <div class="layui-tab-item">
+                    <div class="layui-form-item layui-form-text">
+                        <label class="layui-form-label">请求参数</label>
+                        <div class="layui-input-block">
+                            <div id="param-container"></div>
+                            <button type="button" id="add-param-btn" class="layui-btn layui-btn-normal layui-btn-sm"><i class="fa fa-plus"></i> 添加参数</button>
+                            <input type="hidden" name="params" id="params-json" value="">
+                            <tip>逐行填写参数名 / 类型 / 是否必填 / 说明，前台文档按此展示；留空表示无参数</tip>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item layui-form-text">
+                        <label class="layui-form-label">请求示例</label>
+                        <div class="layui-input-block">
+                            <textarea name="request_example" class="layui-textarea" rows="3" placeholder="https://api.example.com/api/xxx?参数=值"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 返回参数 -->
+                <div class="layui-tab-item">
+                    <div class="layui-form-item layui-form-text">
+                        <label class="layui-form-label">返回参数</label>
+                        <div class="layui-input-block">
+                            <div id="return-container"></div>
+                            <button type="button" id="add-return-btn" class="layui-btn layui-btn-normal layui-btn-sm"><i class="fa fa-plus"></i> 添加参数</button>
+                            <input type="hidden" name="return_params" id="return-params-json" value="">
+                            <tip>逐行填写返回参数名 / 类型 / 说明，前台文档按此展示；留空表示无返回参数说明</tip>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item layui-form-text">
+                        <label class="layui-form-label">成功返回示例</label>
+                        <div class="layui-input-block">
+                            <textarea name="response_example" class="layui-textarea" rows="8" placeholder='{"code":200,"msg":"success","data":{}}'></textarea>
+                            <tip>成功返回的 JSON 示例，将展示在前台文档</tip>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 计费模式 -->
+                <div class="layui-tab-item">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">计费类型</label>
+                        <div class="layui-input-block">
+                            <input type="radio" name="charge_type" value="0" title="免费" checked>
+                            <input type="radio" name="charge_type" value="1" title="按次扣费">
+                            <tip>按次扣费：优先扣用户购买的次数包，次数包用完或未购买时扣账户余额</tip>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">单价(元/次)</label>
+                        <div class="layui-input-block">
+                            <input type="number" name="price" class="layui-input" lay-affix="number" placeholder="按次扣费单价，如 0.0001（支持4位小数）" value="0.00">
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">扣费模式</label>
+                        <div class="layui-input-block">
+                            <input type="radio" name="allow_once" value="1" title="余额+次数包" checked>
+                            <input type="radio" name="allow_once" value="0" title="仅次数包">
+                            <tip>「仅次数包」：未购买次数包的请求直接拒绝（返回 203）</tip>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">QPS限制</label>
+                        <div class="layui-input-block">
+                            <input type="number" name="qps" class="layui-input" lay-affix="number" placeholder="该接口每秒最大请求数" value="10">
+                            <tip>该接口的每秒最大请求数（每 IP 维度）</tip>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">鉴权方式</label>
+                        <div class="layui-input-block">
+                            <input type="radio" name="auth_required" value="1" title="需要密钥" checked>
+                            <input type="radio" name="auth_required" value="0" title="免密钥">
+                            <tip>免密钥的免费接口可直接调用</tip>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item layui-form-text">
+                        <label class="layui-form-label">备注</label>
+                        <div class="layui-input-block">
+                            <textarea name="remark" class="layui-textarea" placeholder="内部备注"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hr-line"></div>
+        <div class="layui-form-item text-center">
+            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit>确认</button>
+            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置</button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    layui.use(['element', 'form'], function () {
+        var $ = layui.$;
+
+        // 类型切换：本地接口显示实现类，套用接口显示目标URL
+        function toggleType(type) {
+            if (type == 2) {
+                $('.fwd-field').show();
+                $('.iface-field').show();
+            } else {
+                $('.fwd-field').hide();
+                $('.iface-field').show();
+            }
+        }
+
+        $(document).on('change', 'input[name=type]', function () {
+            toggleType(this.value);
+        });
+
+        // 初始按套用接口显示
+        toggleType(2);
+
+        // ===== 请求参数动态卡片 =====
+        function escAttr(s) {
+            return (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+        }
+
+        function paramRowHtml(p) {
+            p = p || {};
+            return '<div class="param-card" style="margin-bottom:10px;padding:10px 40px 10px 12px;border:1px solid #e2e2e2;border-radius:4px;position:relative;background:#fafafa;">'
+                + '<button type="button" class="param-remove layui-btn layui-btn-danger layui-btn-xs" style="position:absolute;right:8px;top:8px;">×</button>'
+                + '<div style="display:flex;flex-wrap:wrap;gap:10px;">'
+                + '<div style="flex:1;min-width:130px;"><label style="font-size:12px;color:#888;">参数名</label><input type="text" class="layui-input param-name" placeholder="参数名" value="' + escAttr(p.name) + '"></div>'
+                + '<div style="flex:1;min-width:100px;"><label style="font-size:12px;color:#888;">类型</label><select class="layui-input param-type" style="height:38px;padding:0 8px;">'
+                + '<option value="string">String</option><option value="integer">Integer</option><option value="float">Float</option><option value="boolean">Boolean</option>'
+                + '<option value="array">Array</option><option value="object">Object</option>'
+                + '</select></div>'
+                + '<div style="flex:1;min-width:90px;"><label style="font-size:12px;color:#888;">是否必填</label><select class="layui-input param-required" style="height:38px;padding:0 8px;">'
+                + '<option value="1">必填</option><option value="0">可选</option>'
+                + '</select></div>'
+                + '<div style="flex:2;min-width:180px;"><label style="font-size:12px;color:#888;">说明</label><input type="text" class="layui-input param-desc" placeholder="参数说明" value="' + escAttr(p.desc) + '"></div>'
+                + '</div></div>';
+        }
+
+        // 渲染已有参数行并回显 select
+        function renderParamRows(list) {
+            var $box = $('#param-container');
+            $box.empty();
+            $.each(list, function (i, p) {
+                $box.append(paramRowHtml(p));
+                var $row = $box.children().last();
+                $row.find('.param-type').val(p.type || 'string');
+                $row.find('.param-required').val(p.required === 1 || p.required === '1' ? '1' : '0');
+            });
+            layui.form.render('select');
+        }
+
+        function collectParams() {
+            var rows = [];
+            $('#param-container .param-card').each(function () {
+                var $r = $(this);
+                rows.push({
+                    name: $.trim($r.find('.param-name').val()),
+                    type: $r.find('.param-type').val(),
+                    required: $r.find('.param-required').val(),
+                    desc: $.trim($r.find('.param-desc').val())
+                });
+            });
+            rows = rows.filter(function (r) { return r.name || r.desc; });
+            return JSON.stringify(rows);
+        }
+
+        $(document).on('click', '#add-param-btn', function () {
+            $('#param-container').append(paramRowHtml());
+            layui.form.render('select');
+        });
+        $(document).on('click', '.param-remove', function () {
+            $(this).closest('.param-card').remove();
+        });
+
+        // ===== 返回参数动态卡片 =====
+        function returnRowHtml(p) {
+            p = p || {};
+            return '<div class="return-card" style="margin-bottom:10px;padding:10px 40px 10px 12px;border:1px solid #e2e2e2;border-radius:4px;position:relative;background:#fafafa;">'
+                + '<button type="button" class="return-remove layui-btn layui-btn-danger layui-btn-xs" style="position:absolute;right:8px;top:8px;">×</button>'
+                + '<div style="display:flex;flex-wrap:wrap;gap:10px;">'
+                + '<div style="flex:1;min-width:130px;"><label style="font-size:12px;color:#888;">参数名</label><input type="text" class="layui-input return-name" placeholder="参数名" value="' + escAttr(p.name) + '"></div>'
+                + '<div style="flex:1;min-width:100px;"><label style="font-size:12px;color:#888;">类型</label><select class="layui-input return-type" style="height:38px;padding:0 8px;">'
+                + '<option value="string">String</option><option value="integer">Integer</option><option value="float">Float</option><option value="boolean">Boolean</option>'
+                + '<option value="array">Array</option><option value="object">Object</option>'
+                + '</select></div>'
+                + '<div style="flex:2;min-width:180px;"><label style="font-size:12px;color:#888;">说明</label><input type="text" class="layui-input return-desc" placeholder="参数说明" value="' + escAttr(p.desc) + '"></div>'
+                + '</div></div>';
+        }
+
+        // 渲染已有返回参数行并回显 select
+        function renderReturnRows(list) {
+            var $box = $('#return-container');
+            $box.empty();
+            $.each(list, function (i, p) {
+                $box.append(returnRowHtml(p));
+                var $row = $box.children().last();
+                $row.find('.return-type').val(p.type || 'string');
+            });
+            layui.form.render('select');
+        }
+
+        function collectReturns() {
+            var rows = [];
+            $('#return-container .return-card').each(function () {
+                var $r = $(this);
+                rows.push({
+                    name: $.trim($r.find('.return-name').val()),
+                    type: $r.find('.return-type').val(),
+                    desc: $.trim($r.find('.return-desc').val())
+                });
+            });
+            rows = rows.filter(function (r) { return r.name || r.desc; });
+            return JSON.stringify(rows);
+        }
+
+        $(document).on('click', '#add-return-btn', function () {
+            $('#return-container').append(returnRowHtml());
+            layui.form.render('select');
+        });
+        $(document).on('click', '.return-remove', function () {
+            $(this).closest('.return-card').remove();
+        });
+        // 提交前（捕获阶段先于 layui 提交收集）将参数行写入隐藏字段
+        document.addEventListener('click', function (e) {
+            var b = e.target && e.target.closest ? e.target.closest('button[lay-submit]') : null;
+            if (b) {
+                $('#params-json').val(collectParams());
+                $('#return-params-json').val(collectReturns());
+            }
+        }, true);
+    });
+</script>

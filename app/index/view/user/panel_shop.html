@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>接口商城 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}
+.pagination{display:inline-flex;margin:0;padding:0;list-style:none;gap:6px;flex-wrap:wrap}
+.pagination li{list-style:none}
+.pagination a,.pagination span{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 10px;border-radius:6px;background:#fff;border:1px solid #e2e8f0;color:#606266;font-size:13px;line-height:1;text-decoration:none;box-sizing:border-box;transition:border-color .2s,color .2s,background .2s}
+.pagination a:hover{border-color:#2d8cf0;color:#2d8cf0}
+.pagination .active span{background:#2d8cf0;border-color:#2d8cf0;color:#fff;cursor:default}
+.pagination .disabled span{color:#c0c4cc;background:#f5f7fa;cursor:not-allowed}
+/* 徽章扩展 */
+.layui-badge{display:inline-block;height:20px;line-height:19px;padding:0 8px;font-size:12px;border-radius:2px;box-sizing:border-box}
+.layui-badge-green{color:#52c41a;background:#f6ffed;border:1px solid #b7eb8f}
+.layui-badge-blue{color:#1890ff;background:#e6f7ff;border:1px solid #91d5ff}
+.layui-badge-red{color:#f5222d;background:#fff1f0;border:1px solid #ffa39e}
+.layui-badge-gray{color:#8c8c8c;background:#fafafa;border:1px solid #ccc}
+/* 手机端：表格横向滚动，防止多列被挤压换行 */
+@media (max-width: 640px){
+  .layui-table-form{display:block;overflow-x:auto;white-space:nowrap}
+}
+</style>
+</head>
+<body class="pear-container">
+<div class="layui-card">
+  <div class="layui-card-header">接口商城</div>
+  <div class="layui-card-body">
+    <form class="layui-form toolbar" method="get" action="/user/panel">
+        <input type="hidden" name="p" value="shop">
+        <div class="layui-form-item">
+            <label class="layui-form-label w-auto">选择类型</label>
+            <div class="layui-input-inline">
+                <select name="type" lay-filter="searchType">
+                    <option value="">全部</option>
+                    {volist name="cates" id="c"}
+                    <option value="{$c.id}" {if $kwType==$c.id}selected{/if}>{$c.title}</option>
+                    {/volist}
+                </select>
+            </div>
+            <label class="layui-form-label w-auto">搜索API：</label>
+            <div class="layui-input-inline">
+                <input type="text" name="kw" class="layui-input" placeholder="请输入你所要搜索的内容" value="{$kw|default=''}">
+            </div>
+            <button class="pear-btn icon-btn" lay-submit><i class="layui-icon layui-icon-search"></i> 搜索</button>
+        </div>
+    </form>
+    <table class="layui-table layui-table-form">
+      <thead>
+        <tr>
+          <th>ID</th><th>接口类型</th><th>接口名称</th><th>接口说明</th><th>计费方式</th><th>类型</th><th>状态</th><th style="width:140px">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {volist name="interfaces" id="vo"}
+        <tr>
+          <td>{$vo.id}</td>
+          <td>{$vo.cate_title}</td>
+          <td><b>{$vo.title}</b></td>
+          <td style="max-width:280px;color:#666">{$vo.description|default='-'}</td>
+          <td>{if $vo.charge_type==0}<span class="layui-badge layui-badge-green">免费</span>{else /}<span class="layui-badge layui-badge-red">{$vo.charge_text}</span>{/if}</td>
+          <td>{if $vo.auth_required==1 || $vo.charge_type!=0 || $vo.need_certify==1}<span class="layui-badge layui-badge-blue">普通用户可用</span>{else /}<span class="layui-badge layui-badge-green">免密钥</span>{/if}</td>
+          <td><span class="layui-badge layui-badge-green">正常</span></td>
+          <td style="white-space:nowrap">
+            <a class="pear-btn pear-btn-xs fav-btn {if in_array($vo.id, $favIds)}on{/if}" href="javascript:;" data-id="{$vo.id}" title="收藏/取消收藏">{if in_array($vo.id, $favIds)}★ 已收藏{else /}☆ 收藏{/if}</a>
+            <a class="pear-btn pear-btn-xs" style="margin-right:6px;padding:0 8px;" href="/doc/{$vo.name}" target="_blank" onclick="top.window.open('/doc/{$vo.name}','_blank');return false;">文档</a>
+            {if $vo.has_package}<a class="pear-btn pear-btn-xs pear-btn-success" style="padding:0 8px;" href="/user/panel?p=packages&iface={$vo.id}">购买次数包</a>{/if}
+          </td>
+        </tr>
+        {/volist}
+      </tbody>
+    </table>
+    <div style="margin-top:14px;color:#999;font-size:13px;">共 {$interfaceTotal} 条</div>
+    <div style="margin-top:14px;text-align:center">{$interfacesPage|raw}</div>
+  </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+<style>
+.fav-btn{color:#f7b500;border-color:#f7b500}
+.fav-btn.on{background:#f7b500;color:#fff;border-color:#f7b500}
+</style>
+<script>
+layui.use(['form', 'layer'], function(){
+    var form = layui.form, layer = layui.layer;
+    form.render();
+    function post(data, cb) {
+        var fd = new FormData();
+        Object.keys(data).forEach(function (k) { fd.append(k, data[k]); });
+        fetch('/user/api', {method: 'POST', body: fd})
+            .then(function (r) { return r.json(); })
+            .then(function (d) { cb(d); })
+            .catch(function () { layer.msg('网络异常，请重试', {icon: 2}); });
+    }
+    document.querySelectorAll('.fav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-id');
+            var on = btn.classList.contains('on');
+            post({action: on ? 'favDel' : 'favAdd', id: id}, function (d) {
+                if (d.code === 1) {
+                    if (on) {
+                        btn.classList.remove('on');
+                        btn.innerHTML = '☆ 收藏';
+                    } else {
+                        btn.classList.add('on');
+                        btn.innerHTML = '★ 已收藏';
+                    }
+                    layer.msg(d.msg, {icon: 1, time: 1000});
+                } else { layer.msg(d.msg, {icon: 2}); }
+            });
+        });
+    });
+});
+</script>
+</body>
+</html>

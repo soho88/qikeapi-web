@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>支付结果 - {$siteName}</title>
+<link rel="icon" href="{$siteIco}" type="image/x-icon">
+<link rel="stylesheet" href="/static/front/css/front.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="pay-box">
+    <h1 style="text-align:center;font-size:20px;margin-bottom:6px">支付结果</h1>
+    <p class="muted" style="text-align:center;font-size:13px;margin-bottom:6px">订单号：{$order.order_no}</p>
+    {if $order.pay_status == 1}
+      <div class="pay-amount" style="border-color:#16b777">
+        <span>支付成功</span>
+        <div style="color:#16b777">✓ ¥{$order.amount_text}</div>
+        <span>{$order.title}</span>
+      </div>
+      <p class="muted" style="text-align:center;font-size:13px;margin-top:10px">款项已到账，可前往用户中心查看余额 / 次数包</p>
+    {else /}
+      <div class="pay-amount">
+        <span>支付处理中 / 未完成</span>
+        <div>¥{$order.amount_text}</div>
+        <span>若已扣款但未到账，请稍候刷新；仍异常请联系管理员核实</span>
+      </div>
+    {/if}
+    <div style="text-align:center;margin-top:16px">
+      <a class="btn btn-primary btn-sm" href="{$ucUrl}">前往用户中心</a>
+      {if $order.pay_status != 1}
+      <a class="btn btn-ghost btn-sm" href="/pay/alipay?order_no={$order.order_no}">重新发起支付</a>
+      {/if}
+    </div>
+  </div>
+</div>
+<footer class="footer">  2026 {$siteName} · 开发者服务平台</footer>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>账户管理 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}
+/* 手机端：表格横向滚动 */
+@media (max-width: 640px){
+  .layui-table-form{display:block;overflow-x:auto;white-space:nowrap}
+}
+</style>
+</head>
+<body class="pear-container">
+<div class="layui-card">
+  <div class="layui-card-header">账户信息</div>
+  <div class="layui-card-body">
+    <table class="layui-table layui-table-form">
+      <tbody>
+        <tr>
+          <td style="background-color:#fafafa;font-weight:600;width:160px;">用户名</td>
+          <td>{$user.username}</td>
+          <td style="background-color:#fafafa;font-weight:600;width:160px;">API密钥</td>
+          <td><code style="font-family:monospace;background:#f5f7fa;padding:2px 8px;border-radius:4px;">{$user.api_key}</code></td>
+        </tr>
+        <tr>
+          <td style="background-color:#fafafa;font-weight:600;">绑定邮箱</td>
+          <td>{if $user.email}{$user.email}{else /}<span style="color:#999">未绑定</span>{/if}</td>
+          <td style="background-color:#fafafa;font-weight:600;">绑定手机</td>
+          <td>{if $user.mobile}{$user.mobile}{else /}<span style="color:#999">未绑定</span>{/if}</td>
+        </tr>
+        {if $certifyEnabled==1}
+        <tr>
+          <td style="background-color:#fafafa;font-weight:600;">实名认证</td>
+          <td colspan="3">{if $user.certify_status==2}<span class="layui-badge layui-bg-green">已认证</span>{elseif $user.certify_status==1 /}<span class="layui-badge layui-bg-orange">认证中</span>{else /}<span class="layui-badge">未认证</span>{/if}</td>
+        </tr>
+        {/if}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="layui-card">
+  <div class="layui-card-header">修改密码</div>
+  <div class="layui-card-body">
+    <form class="layui-form" lay-filter="pwdForm" style="max-width:520px;">
+      <div class="layui-form-item">
+        <label class="layui-form-label">原密码</label>
+        <div class="layui-input-inline" style="width:280px;">
+          <input type="password" name="old_password" required lay-verify="required" placeholder="请输入原密码" autocomplete="current-password" class="layui-input">
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">新密码</label>
+        <div class="layui-input-inline" style="width:280px;">
+          <input type="password" name="new_password" required lay-verify="required|newPwd" placeholder="至少 6 位" autocomplete="new-password" class="layui-input">
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">确认新密码</label>
+        <div class="layui-input-inline" style="width:280px;">
+          <input type="password" name="confirm_password" required lay-verify="required|confirmPwd" placeholder="再次输入新密码" autocomplete="new-password" class="layui-input">
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <div class="layui-input-block">
+          <button class="pear-btn pear-btn-primary" lay-submit lay-filter="pwdSubmit"><i class="layui-icon layui-icon-ok"></i> 确认修改</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="layui-card">
+  <div class="layui-card-header">第三方账号绑定</div>
+  <div class="layui-card-body">
+    <table class="layui-table layui-table-form">
+      <thead>
+        <tr><th style="width:120px">平台</th><th>绑定昵称</th><th>绑定时间</th><th style="width:140px">操作</th></tr>
+      </thead>
+      <tbody>
+        {volist name="oauthRows" id="oa"}
+        <tr>
+          <td>{if $oa.type=='wx'}微信{elseif $oa.type=='qq' /}QQ{else /}{$oa.type}{/if}</td>
+          <td>{$oa.nickname|default='-'}</td>
+          <td style="color:#999">{$oa.create_time|date='Y-m-d H:i:s'}</td>
+          <td><a class="pear-btn pear-btn-xs layui-bg-red" href="javascript:;" data-unbind="{$oa.type}"{if $user.email}{else /} data-nomail="1"{/if}>解除绑定</a></td>
+        </tr>
+        {/volist}
+        {if count($oauthRows)==0}
+        <tr><td colspan="4" style="text-align:center;color:#999;padding:25px 0">暂未绑定任何第三方账号</td></tr>
+        {/if}
+      </tbody>
+    </table>
+    <div style="margin-top:14px;color:#666;font-size:13px;">
+      {if ($oauthCfg['wx_login_enabled']??'')=='1'}
+      <a class="pear-btn pear-btn-xs pear-btn-primary" href="/login/wx?bind=1" target="_blank"><i class="layui-icon layui-icon-log"></i> 绑定微信</a>
+      {else /}
+      <span style="color:#999">微信登录暂未开通</span>
+      {/if}
+      &nbsp;&nbsp;
+      {if ($oauthCfg['qq_login_enabled']??'')=='1'}
+      <a class="pear-btn pear-btn-xs pear-btn-primary" href="/login/qq?bind=1" target="_blank"><i class="layui-icon layui-icon-group"></i> 绑定QQ</a>
+      {else /}
+      <span style="color:#999">QQ登录暂未开通</span>
+      {/if}
+    </div>
+  </div>
+</div>
+
+<div class="layui-card">
+  <div class="layui-card-header">绑定邮箱</div>
+  <div class="layui-card-body">
+    <form class="layui-form" lay-filter="emailForm" style="max-width:520px;">
+      <div class="layui-form-item">
+        <label class="layui-form-label">当前邮箱</label>
+        <div class="layui-form-mid layui-word-aux">{if $user.email}{$user.email}{else /}<span style="color:#999">未绑定</span>{/if}</div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">新邮箱</label>
+        <div class="layui-input-inline" style="width:280px;">
+          <input type="text" name="email" required lay-verify="email" placeholder="请输入要绑定的邮箱" class="layui-input">
+        </div>
+        <button type="button" class="pear-btn pear-btn-primary" id="sendEmailCodeBtn" style="padding:0 12px;"><i class="layui-icon layui-icon-notice"></i> 发送验证码</button>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">图形验证码</label>
+        <div class="layui-input-inline" style="width:280px;">
+          <input type="text" name="captcha_email" required lay-verify="required" placeholder="图形验证码" class="layui-input" style="width:130px;box-sizing:border-box;display:inline-block;vertical-align:middle;">
+          <img id="emailCaptchaImg" src="/user/captcha?k=email&seed={:uniqid()}" title="看不清？点击刷新" onclick="this.src='/user/captcha?k=email&seed='+Math.random()" style="height:36px;width:auto;border-radius:6px;cursor:pointer;vertical-align:middle;margin-left:6px;">
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">邮箱验证码</label>
+        <div class="layui-input-inline" style="width:280px;">
+          <input type="text" name="code" required lay-verify="required" placeholder="请输入邮箱收到的验证码" class="layui-input">
+        </div>
+        <div class="layui-form-mid layui-word-aux" style="font-size:12px;color:#999;">5 分钟内有效</div>
+      </div>
+      <div class="layui-form-item">
+        <div class="layui-input-block">
+          <button class="pear-btn pear-btn-primary" lay-submit lay-filter="emailSubmit"><i class="layui-icon layui-icon-ok"></i> 绑定/换绑</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="layui-card">
+  <div class="layui-card-header">绑定手机号</div>
+  <div class="layui-card-body">
+    <form class="layui-form" lay-filter="mobileForm" style="max-width:520px;">
+      <div class="layui-form-item">
+        <label class="layui-form-label">当前手机</label>
+        <div class="layui-form-mid layui-word-aux">{if $user.mobile}{$user.mobile}{else /}<span style="color:#999">未绑定</span>{/if}</div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">新手机号</label>
+        <div class="layui-input-inline" style="width:280px;">
+          <input type="text" name="mobile" required lay-verify="required|phone" placeholder="请输入 11 位手机号" class="layui-input">
+        </div>
+        <button type="button" class="pear-btn pear-btn-primary" id="sendSmsCodeBtn" style="padding:0 12px;"><i class="layui-icon layui-icon-notice"></i> 发送验证码</button>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">图形验证码</label>
+        <div class="layui-input-inline" style="width:280px;">
+          <input type="text" name="captcha_sms" required lay-verify="required" placeholder="图形验证码" class="layui-input" style="width:130px;box-sizing:border-box;display:inline-block;vertical-align:middle;">
+          <img id="smsCaptchaImg" src="/user/captcha?k=sms&seed={:uniqid()}" title="看不清？点击刷新" onclick="this.src='/user/captcha?k=sms&seed='+Math.random()" style="height:36px;width:auto;border-radius:6px;cursor:pointer;vertical-align:middle;margin-left:6px;">
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">手机验证码</label>
+        <div class="layui-input-inline" style="width:280px;">
+          <input type="text" name="code" required lay-verify="required" placeholder="请输入短信收到的验证码" class="layui-input">
+        </div>
+        <div class="layui-form-mid layui-word-aux" style="font-size:12px;color:#999;">5 分钟内有效</div>
+      </div>
+      <div class="layui-form-item">
+        <div class="layui-input-block">
+          <button class="pear-btn pear-btn-primary" lay-submit lay-filter="mobileSubmit"><i class="layui-icon layui-icon-ok"></i> 绑定/换绑</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<script src="/static/qike/component/layui/layui.js"></script>
+<script>
+layui.use(['form', 'layer'], function(){
+    var form = layui.form, layer = layui.layer;
+    var newPwdVal = '';
+    form.verify({
+        newPwd: function(value){ newPwdVal = value; if(value.length < 6){ return '新密码至少 6 位'; } },
+        confirmPwd: function(value){ if(value !== newPwdVal){ return '两次输入的新密码不一致'; } },
+        phone: function(value){ if(!/^1[3-9]\d{9}$/.test(value)){ return '手机号格式不正确'; } }
+    });
+    function post(action, data, cb){
+        var fd = new FormData();
+        fd.append('action', action);
+        Object.keys(data).forEach(function(k){ fd.append(k, data[k]); });
+        fetch('/user/api', {method:'POST', body:fd}).then(function(r){return r.json()}).then(function(d){
+            if(d.code === 1){ layer.msg(d.msg, {icon:1}, function(){ location.reload(); }); }
+            else { layer.msg(d.msg, {icon:2}); }
+            if(cb) cb(d);
+        });
+    }
+    form.on('submit(pwdSubmit)', function(data){
+        post('changePwd', data.field);
+        return false;
+    });
+    form.on('submit(emailSubmit)', function(data){
+        post('bindEmail', data.field);
+        return false;
+    });
+    var emailBtn = document.getElementById('sendEmailCodeBtn');
+    var emailCd = 0, emailTimer = null;
+    emailBtn.addEventListener('click', function(){
+        var emailInput = document.querySelector('input[name="email"]');
+        if(!emailInput || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailInput.value)){
+            layer.msg('请先输入正确的邮箱', {icon:2});
+            return;
+        }
+        var capInput = document.querySelector('input[name="captcha_email"]');
+        if(!capInput || !capInput.value.trim()){
+            layer.msg('请先输入图形验证码', {icon:2});
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'sendEmailCode');
+        fd.append('email', emailInput.value);
+        fd.append('captcha', capInput.value.trim());
+        fetch('/user/api', {method:'POST', body:fd}).then(function(r){return r.json()}).then(function(d){
+            layer.msg(d.msg, {icon: d.code === 1 ? 1 : 2});
+            var img = document.getElementById('emailCaptchaImg');
+            if (img) img.src = '/user/captcha?k=email&seed=' + Math.random();
+            if(d.code === 1){
+                emailCd = 60;
+                emailBtn.disabled = true;
+                emailBtn.textContent = '重新发送(' + emailCd + 's)';
+                emailTimer = setInterval(function(){
+                    emailCd--;
+                    if(emailCd <= 0){
+                        clearInterval(emailTimer);
+                        emailBtn.disabled = false;
+                        emailBtn.textContent = '发送验证码';
+                    } else {
+                        emailBtn.textContent = '重新发送(' + emailCd + 's)';
+                    }
+                }, 1000);
+            }
+        });
+    });
+    form.on('submit(mobileSubmit)', function(data){
+        post('bindMobile', data.field);
+        return false;
+    });
+    var smsBtn = document.getElementById('sendSmsCodeBtn');
+    var smsCd = 0, smsTimer = null;
+    smsBtn.addEventListener('click', function(){
+        var mobileInput = document.querySelector('input[name="mobile"]');
+        if(!mobileInput || !/^1[3-9]\d{9}$/.test(mobileInput.value)){
+            layer.msg('请先输入正确的手机号', {icon:2});
+            return;
+        }
+        var capInput = document.querySelector('input[name="captcha_sms"]');
+        if(!capInput || !capInput.value.trim()){
+            layer.msg('请先输入图形验证码', {icon:2});
+            return;
+        }
+        var fd = new FormData();
+        fd.append('action', 'sendSmsCode');
+        fd.append('mobile', mobileInput.value);
+        fd.append('captcha', capInput.value.trim());
+        fetch('/user/api', {method:'POST', body:fd}).then(function(r){return r.json()}).then(function(d){
+            layer.msg(d.msg, {icon: d.code === 1 ? 1 : 2});
+            var img = document.getElementById('smsCaptchaImg');
+            if (img) img.src = '/user/captcha?k=sms&seed=' + Math.random();
+            if(d.code === 1){
+                smsCd = 60;
+                smsBtn.disabled = true;
+                smsBtn.textContent = '重新发送(' + smsCd + 's)';
+                smsTimer = setInterval(function(){
+                    smsCd--;
+                    if(smsCd <= 0){
+                        clearInterval(smsTimer);
+                        smsBtn.disabled = false;
+                        smsBtn.textContent = '发送验证码';
+                    } else {
+                        smsBtn.textContent = '重新发送(' + smsCd + 's)';
+                    }
+                }, 1000);
+            }
+        });
+    });
+    document.querySelectorAll('[data-unbind]').forEach(function(a){
+        a.addEventListener('click', function(){
+            var type = a.getAttribute('data-unbind');
+            if(a.getAttribute('data-nomail') === '1'){
+                layer.msg('当前账号未绑定邮箱，解绑后将无法找回账户；请先在下方「绑定邮箱」完成绑定，再解除第三方绑定', {icon:2, time:4000});
+                return;
+            }
+            layer.confirm('确认解除该第三方账号绑定？解除后需重新扫码绑定。', {icon:3}, function(index){
+                layer.close(index);
+                post('oauthUnbind', {type: type});
+            });
+        });
+    });
+});
+</script>
+</body>
+</html>

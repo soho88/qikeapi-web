@@ -1,0 +1,59 @@
+<div class="layuimini-container">
+    <form id="app-form" class="layui-form layuimini-form">
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">订单号</label>
+            <div class="layui-input-block">
+                <input type="text" class="layui-input" value="{$row.order_no|default=''}" readonly>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">用户ID</label>
+            <div class="layui-input-block">
+                <input type="text" class="layui-input" value="{$row.user_id|default=''}" readonly>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">商品</label>
+            <div class="layui-input-block">
+                <input type="text" class="layui-input" value="{$row.title|default=''}" readonly>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">金额(元)</label>
+            <div class="layui-input-block">
+                <input type="text" class="layui-input" value="{$row.amount|default='0.00'}" readonly>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">到账次数</label>
+            <div class="layui-input-block">
+                <input type="text" class="layui-input" value="{$row.quota|default='0'}" readonly>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">支付状态</label>
+            <div class="layui-input-block">
+                <input type="text" class="layui-input" value="{$row.pay_status_text|default=''}" readonly>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">提示</label>
+            <div class="layui-input-block">
+                <div class="layui-textarea" style="background:#fff7e6;color:#ad6800;">确认该订单已收到线下/转账款项后，点击确认到账。次数将发放到该用户的启用应用。</div>
+            </div>
+        </div>
+
+        <div class="hr-line"></div>
+        <div class="layui-form-item text-center">
+            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit>确认到账</button>
+        </div>
+
+    </form>
+</div>

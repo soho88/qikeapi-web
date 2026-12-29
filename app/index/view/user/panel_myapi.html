@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>我的次数包 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}
+/* 手机端：表格横向滚动，防止多列被挤压换行 */
+@media (max-width: 640px){
+  .layui-table-form{display:block;overflow-x:auto;white-space:nowrap}
+}
+</style>
+</head>
+<body class="pear-container">
+<div class="layui-card">
+  <div class="layui-card-header">我的次数包</div>
+  <div class="layui-card-body">
+    <table class="layui-table layui-table-form">
+      <thead>
+        <tr><th>ID</th><th>接口名称</th><th>购买次数</th><th>已调用</th><th>剩余</th><th>到期时间</th><th>状态</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {if count($quotaRows) > 0}
+        {volist name="quotaRows" id="q"}
+        <tr>
+          <td>{$q.interface_id}</td>
+          <td><b>{$q.iface_title|default='接口已删除'}</b></td>
+          <td>{$q.total}</td>
+          <td>{$q.used}</td>
+          <td style="color:#2d8cf0;font-weight:700">{$q.left}</td>
+          <td>{if $q.expire_at>0}{$q.expire_at|date='Y-m-d H:i:s'}{else /}永久{/if}</td>
+          <td>{if $q.expired}<span class="layui-badge">已过期</span>{elseif $q.left<=0}<span class="layui-badge">已用完</span>{else /}<span class="layui-badge layui-bg-green">正常</span>{/if}</td>
+          <td><a class="pear-btn pear-btn-xs pear-btn-primary" href="/user/panel?p=packages&iface={$q.interface_id}">续费</a></td>
+        </tr>
+        {/volist}
+        {else /}
+        <tr><td colspan="8" style="text-align:center;color:#999;padding:30px 0">暂未购买任何接口次数包，可到 <a href="/user/panel?p=packages">次数包购买</a> 购买，或直接使用余额按次扣费调用</td></tr>
+        {/if}
+      </tbody>
+    </table>
+    <div style="margin-top:14px;color:#999;font-size:13px;">共 {$quotaRows|count} 条</div>
+  </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+</body>
+</html>

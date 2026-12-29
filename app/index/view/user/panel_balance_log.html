@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>余额明细 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}
+.pagination{display:inline-flex;margin:0;padding:0;list-style:none;gap:6px;flex-wrap:wrap}
+.pagination li{list-style:none}
+.pagination a,.pagination span{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 10px;border-radius:6px;background:#fff;border:1px solid #e2e8f0;color:#606266;font-size:13px;line-height:1;text-decoration:none;box-sizing:border-box;transition:border-color .2s,color .2s,background .2s}
+.pagination a:hover{border-color:#2d8cf0;color:#2d8cf0}
+.pagination .active span{background:#2d8cf0;border-color:#2d8cf0;color:#fff;cursor:default}
+.pagination .disabled span{color:#c0c4cc;background:#f5f7fa;cursor:not-allowed}
+/* 手机端：表格横向滚动，防止多列被挤压换行 */
+@media (max-width: 640px){
+  .layui-table-form{display:block;overflow-x:auto;white-space:nowrap}
+}
+</style>
+</head>
+<body class="pear-container">
+<div class="layui-card">
+  <div class="layui-card-header">余额明细 - 保存最长为30天</div>
+  <div class="layui-card-body">
+    <table class="layui-table layui-table-form">
+      <thead>
+        <tr><th>ID</th><th>消费类型</th><th>消费明细</th><th>变更余额</th><th>变更前余额</th><th>变更后余额</th><th>消费时间</th></tr>
+      </thead>
+      <tbody>
+        {if count($balanceLogs) > 0}
+        {volist name="balanceLogs" id="log"}
+        <tr>
+          <td>{$log.id}</td>
+          <td>{$log.type_text}</td>
+          <td style="color:#666">{$log.remark|default='-'}</td>
+          <td style="color:{if $log.amount>=0}#16a085{else /}#ff5722{/if}">{if $log.amount>0}+{/if}{$log.amount_text}{if $log.quota != 0}<span style="color:#4e6ef2;margin-left:6px">（{if $log.quota>0}+{/if}{$log.quota} 次）</span>{/if}</td>
+          <td>{$log.balance_before}</td>
+          <td>{$log.balance_after_text}</td>
+          <td style="color:#999">{$log.create_time|date='Y-m-d H:i:s'}</td>
+        </tr>
+        {/volist}
+        {else /}
+        <tr><td colspan="7" style="text-align:center;color:#999;padding:30px 0">哇哦没发现数据哟 T^T</td></tr>
+        {/if}
+      </tbody>
+    </table>
+    <div style="margin-top:14px;text-align:center">{$balanceLogsPage|raw}</div>
+  </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录 - {$siteName}</title>
+<link rel="icon" href="{$siteIco}" type="image/x-icon">
+<script>if(localStorage.getItem('dk_theme')==='dark')document.documentElement.classList.add('dark');</script>
+<link rel="stylesheet" href="/static/front/css/front.css?v=20261108">
+<style>
+/* 顶部搜索框（与全站一致） */
+.nav-search{display:flex;align-items:center;margin:0 16px}
+.nav-search input{width:210px;height:34px;border:1px solid #dcdfe6;border-radius:17px 0 0 17px;padding:0 16px;font-size:13px;color:#606266;outline:none;background:#f5f7fa;transition:border-color .2s,background .2s}
+.nav-search input:focus{border-color:#2d8cf0;background:#fff}
+.nav-search button{height:34px;padding:0 16px;border:1px solid #2d8cf0;background:#2d8cf0;color:#fff;border-radius:0 17px 17px 0;cursor:pointer;font-size:13px;transition:background .2s}
+.nav-search button:hover{background:#2468c0}
+/* 登录页表单间距微调 */
+.form-box{margin:44px auto 60px}
+/* 验证码：输入框 + 图片 flex 对齐（图片高度与输入框一致） */
+.captcha-row{display:flex;align-items:center;gap:10px}
+.captcha-row input{flex:1;min-width:0}
+.captcha-row .validateImg{height:37px;width:auto;border-radius:6px;border:1px solid var(--line);cursor:pointer;object-fit:cover;flex-shrink:0;transition:border-color .2s}
+.captcha-row .validateImg:hover{border-color:var(--primary)}
+/* 登录提示框：全屏居中 */
+.login-toast-mask{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9999;background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.login-toast{width:290px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.18);padding:28px 26px 22px;text-align:center;animation:toastIn .22s ease}
+@keyframes toastIn{from{opacity:0;transform:scale(.92) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.toast-icon{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#ff6b6b,#f5222d);color:#fff;font-size:24px;font-weight:700;line-height:46px;margin:0 auto 14px}
+.toast-msg{font-size:14px;color:var(--txt);line-height:1.6;margin:0}
+.toast-close{display:block;width:100%;margin-top:18px;padding:10px 0;border:none;border-radius:8px;background:var(--primary);color:#fff;font-size:14px;cursor:pointer;transition:opacity .2s}
+.toast-close:hover{opacity:.85}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/"><img class="brand-logo" src="{$siteIco}" alt="{$logoTitle}">{$logoTitle}</a>
+    <div class="nav-links">
+      <a href="/">首页</a>
+      <a href="/ifaces">全部接口</a>
+      <a href="/articles">相关文章</a>
+    </div>
+    <form class="nav-search" action="/ifaces" method="get">
+      <input type="text" name="kw" placeholder="搜索API，如：网络检测">
+      <button type="submit">搜索</button>
+    </form>
+    <div class="nav-right">
+      {if session('front_user')}
+      <a class="btn btn-ghost btn-sm" href="/user">用户中心</a>
+      <a class="btn btn-ghost btn-sm" href="/logout">退出</a>
+      {else /}
+      <a class="btn btn-primary btn-sm" href="/register">免费开始</a>
+      <a class="btn btn-ghost btn-sm" href="/login">登录</a>
+      {/if}
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题"><div class="knob"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></div></button>
+    <button class="nav-burger" id="navBurger" aria-label="菜单"><i></i><i></i><i></i></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="/">首页</a>
+  <a href="/ifaces">全部接口</a>
+  <a href="/articles">相关文章</a>
+  <div class="m-actions">
+    {if session('front_user')}
+    <a class="btn btn-ghost" href="/user">用户中心</a>
+    <a class="btn btn-ghost" href="/logout">退出</a>
+    {else /}
+    <a class="btn btn-primary" href="/register">免费开始</a>
+    <a class="btn btn-ghost" href="/login">登录</a>
+    {/if}
+  </div>
+</div>
+<div class="wrap">
+  <div class="form-box">
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#4f7cff,#6ee7ff);display:inline-flex;align-items:center;justify-content:center;font-size:22px;color:#fff;font-weight:700">刀</div>
+      <h1 style="margin-top:10px">{$siteName} 用户登录</h1>
+      <p class="muted" style="font-size:12px;margin-top:4px">登录后可获取 API 密钥、购买次数包</p>
+    </div>
+    <form id="loginForm">
+      <div class="field"><label>账号</label><input name="username" placeholder="请输入账号名或邮箱" autocomplete="username"></div>
+      <div class="field"><label>密码</label><input name="password" type="password" placeholder="请输入密码" autocomplete="current-password"></div>
+      <div class="field"><label>验证码</label>
+        <div class="captcha-row">
+          <input name="captcha" placeholder="请输入验证码" maxlength="4" autocomplete="off">
+          <img alt="captcha" id="refreshCaptcha" class="validateImg" src="" onclick="this.src='/login/captcha?seed='+Math.random()" title="看不清？点击刷新">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:11px">登 录</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 2px 0;font-size:13px;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--txt);">
+          <input type="checkbox" id="rememberMe" style="vertical-align:-2px;"> 记住登录
+        </label>
+        <a href="javascript:;" id="forgotBtn" style="color:var(--primary);">找回密码</a>
+      </div>
+    </form>
+    <div class="oauth-btns">
+      {if $wxEnabled}<a href="/login/wx">微信登录</a>{/if}
+      {if $qqEnabled}<a href="/login/qq">QQ 登录</a>{/if}
+    </div>
+    <p style="text-align:center;margin-top:18px;font-size:13px;color:var(--muted)">
+      还没有账号？<a href="/register">立即注册</a>
+    </p>
+  </div>
+</div>
+<div class="login-toast-mask" id="forgotMask" style="z-index:9998">
+  <div class="login-toast" style="width:340px;text-align:left;">
+    <div style="text-align:center;margin-bottom:16px;font-size:16px;font-weight:700;color:var(--txt);">找回密码</div>
+    <div class="field"><label>注册邮箱</label>
+      <div style="display:flex;gap:8px;">
+        <input name="fg_email" type="text" placeholder="请输入注册邮箱" style="flex:1;min-width:0;">
+        <button type="button" id="fgSendBtn" style="flex-shrink:0;padding:0 14px;border:none;border-radius:8px;background:var(--primary);color:#fff;font-size:13px;cursor:pointer;transition:opacity .2s;">发送验证码</button>
+      </div>
+    </div>
+    <div class="field"><label>图形验证码</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input name="fg_captcha" type="text" placeholder="图形验证码" maxlength="4" autocomplete="off" style="flex:1;min-width:0;">
+        <img id="fgCaptchaImg" src="" title="看不清？点击刷新" onclick="this.src='/login/captcha?k=forgot&seed='+Math.random()" style="height:36px;width:auto;border-radius:6px;cursor:pointer;flex-shrink:0;">
+      </div>
+    </div>
+    <div class="field"><label>邮箱验证码</label><input name="fg_code" type="text" placeholder="请输入邮箱收到的验证码" autocomplete="off"></div>
+    <div class="field"><label>新密码</label><input name="fg_password" type="password" placeholder="至少 6 位" autocomplete="new-password"></div>
+    <div class="field"><label>确认密码</label><input name="fg_confirm" type="password" placeholder="再次输入新密码" autocomplete="new-password"></div>
+    <button type="button" id="fgResetBtn" class="btn btn-primary" style="width:100%;padding:11px;margin-top:4px;">重置密码</button>
+    <button type="button" id="fgClose" class="toast-close" style="background:#eef1f6;color:#333;margin-top:10px;">取消</button>
+  </div>
+</div>
+<div class="login-toast-mask" id="toastMask">
+  <div class="login-toast">
+    <div class="toast-icon">!</div>
+    <p class="toast-msg" id="toastMsg"></p>
+    <button type="button" class="toast-close" id="toastClose">知道了</button>
+  </div>
+</div>
+<script>
+// 验证码图由 JS 设置 src：确保图片请求发生在 cookie 稳定之后，首次填码即与 session 一致（消除首次请求竞态）
+(function(){
+  var img = document.getElementById('refreshCaptcha');
+  if (img) img.src = '/login/captcha?seed=' + Math.random();
+})();
+document.getElementById('navBurger').addEventListener('click', function () {
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+(function(){
+  var t = document.getElementById('themeToggle');
+  if (!t) return;
+  t.addEventListener('click', function () {
+    var d = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('dk_theme', d ? 'dark' : 'light');
+  });
+})();
+// 记住登录：上次勾选时自动填充账号
+var rm = document.getElementById('rememberMe');
+var userInput = document.querySelector('input[name="username"]');
+try {
+  var saved = JSON.parse(localStorage.getItem('dk_remember') || 'null');
+  if (saved && saved.c && saved.u) {
+    rm.checked = true;
+    userInput.value = saved.u;
+  }
+} catch (e) {}
+document.getElementById('loginForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var u = document.querySelector('input[name="username"]').value.trim();
+  var p = document.querySelector('input[name="password"]').value;
+  if (!u) { showToast('请输入用户名或邮箱'); return; }
+  if (!p) { showToast('请输入密码'); return; }
+  var fd = new FormData(this);
+  fetch('/login', {method:'POST', body:fd}).then(function(r){return r.json()}).then(function(d){
+    if(d.code===1){
+      if (rm.checked) {
+        localStorage.setItem('dk_remember', JSON.stringify({u: fd.get('username'), c: true}));
+      } else {
+        localStorage.removeItem('dk_remember');
+      }
+      location.href = d.url || '/user';
+    }
+    else{
+      // 登录失败自动刷新验证码，避免沿用已作废的验证码
+      var img = document.getElementById('refreshCaptcha');
+      if (img) img.src = '/login/captcha?seed=' + Math.random();
+      showToast(d.msg);
+    }
+  });
+});
+// 找回密码弹窗
+document.getElementById('forgotBtn').addEventListener('click', function(){
+  document.getElementById('forgotMask').style.display = 'flex';
+  // 弹窗打开时才加载验证码图（cookie 已稳定，消除首次请求竞态）
+  var img = document.getElementById('fgCaptchaImg');
+  if (img) img.src = '/login/captcha?k=forgot&seed=' + Math.random();
+});
+document.getElementById('fgClose').addEventListener('click', function(){
+  document.getElementById('forgotMask').style.display = 'none';
+});
+document.getElementById('forgotMask').addEventListener('click', function(e){
+  if (e.target === this) this.style.display = 'none';
+});
+// 发送邮箱验证码（需先通过图形验证码，60s 倒计时）
+var fgBtn = document.getElementById('fgSendBtn');
+var fgCd = 0, fgTimer = null;
+fgBtn.addEventListener('click', function(){
+  var fgEmail = document.querySelector('input[name="fg_email"]').value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fgEmail)) { showToast('请先输入正确的注册邮箱'); return; }
+  var fgCap = document.querySelector('input[name="fg_captcha"]').value.trim();
+  if (!fgCap) { showToast('请先输入图形验证码'); return; }
+  var fd = new FormData();
+  fd.append('email', fgEmail);
+  fd.append('captcha', fgCap);
+  fetch('/login/forgotSend', {method:'POST', body:fd}).then(function(r){return r.json()}).then(function(d){
+    // 图形验证码已被使用，无论成败都刷新
+    var img = document.getElementById('fgCaptchaImg');
+    if (img) img.src = '/login/captcha?k=forgot&seed=' + Math.random();
+    showToast(d.msg);
+    if (d.code === 1) {
+      fgCd = 60;
+      fgBtn.disabled = true;
+      fgBtn.textContent = '重新发送(' + fgCd + 's)';
+      fgTimer = setInterval(function(){
+        fgCd--;
+        if (fgCd <= 0) { clearInterval(fgTimer); fgBtn.disabled = false; fgBtn.textContent = '发送验证码'; }
+        else { fgBtn.textContent = '重新发送(' + fgCd + 's)'; }
+      }, 1000);
+    }
+  });
+});
+// 重置密码提交
+document.getElementById('fgResetBtn').addEventListener('click', function(){
+  var fgEmail = document.querySelector('input[name="fg_email"]').value.trim();
+  var fgCode = document.querySelector('input[name="fg_code"]').value.trim();
+  var fgPwd = document.querySelector('input[name="fg_password"]').value;
+  var fgCfm = document.querySelector('input[name="fg_confirm"]').value;
+  if (!fgEmail) { showToast('请输入注册邮箱'); return; }
+  if (!fgCode) { showToast('请输入邮箱验证码'); return; }
+  if (fgPwd.length < 6) { showToast('新密码至少 6 位'); return; }
+  if (fgPwd !== fgCfm) { showToast('两次输入的密码不一致'); return; }
+  var fd = new FormData();
+  fd.append('email', fgEmail); fd.append('code', fgCode); fd.append('password', fgPwd);
+  fetch('/login/forgotReset', {method:'POST', body:fd}).then(function(r){return r.json()}).then(function(d){
+    if (d.code === 1) {
+      document.getElementById('forgotMask').style.display = 'none';
+      showToast(d.msg);
+    } else {
+      showToast(d.msg);
+    }
+  });
+});
+// 自定义居中提示框
+function showToast(msg){
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastMask').style.display = 'flex';
+}
+document.getElementById('toastClose').addEventListener('click', function(){
+  document.getElementById('toastMask').style.display = 'none';
+});
+document.getElementById('toastMask').addEventListener('click', function(e){
+  if (e.target === this) this.style.display = 'none';
+});
+</script>
+</body>
+</html>

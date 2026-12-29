@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>IP白名单 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}</style>
+</head>
+<body class="pear-container">
+<div class="layui-card">
+  <div class="layui-card-header">IP白名单</div>
+  <div class="layui-card-body">
+    <div class="layui-elem-quote" style="margin-bottom:14px">
+      配置后仅允许白名单内的 IP 调用你的 API（支持 <b>192.168.1.*</b> 通配）。不配置则所有 IP 均可调用。<br>
+      当前你的访问 IP：<b>{$curIp|default='-'}</b>
+    </div>
+    <form class="layui-form" style="margin-bottom:16px">
+      <div class="layui-form-item" style="margin-bottom:0">
+        <div style="display:inline-flex;gap:10px;flex-wrap:wrap;width:100%">
+          <input type="text" id="ipInput" placeholder="IP 地址，如 192.168.1.1 或 192.168.1.*" style="width:240px;height:38px;border:1px solid #dcdfe6;border-radius:4px;padding:0 12px;outline:none">
+          <input type="text" id="remarkInput" placeholder="备注（选填）" style="width:200px;height:38px;border:1px solid #dcdfe6;border-radius:4px;padding:0 12px;outline:none">
+          <button type="button" class="pear-btn pear-btn-primary" id="btnAddIpwl">添加</button>
+        </div>
+      </div>
+    </form>
+    <table class="layui-table layui-table-form">
+      <thead>
+        <tr><th style="width:60px">ID</th><th>IP</th><th>备注</th><th>添加时间</th><th style="width:90px">操作</th></tr>
+      </thead>
+      <tbody>
+        {if count($ipwlRows) > 0}
+        {volist name="ipwlRows" id="w"}
+        <tr>
+          <td>{$w.id}</td>
+          <td><b>{$w.ip}</b></td>
+          <td>{$w.remark|default='-'}</td>
+          <td>{$w.create_text}</td>
+          <td><a class="pear-btn pear-btn-xs pear-btn-danger" href="javascript:;" data-del="{$w.id}">删除</a></td>
+        </tr>
+        {/volist}
+        {else /}
+        <tr><td colspan="5" style="text-align:center;color:#999;padding:30px 0">暂未配置白名单，当前所有 IP 均可调用你的 API</td></tr>
+        {/if}
+      </tbody>
+    </table>
+    <div style="margin-top:14px;color:#999;font-size:13px;">共 {$ipwlRows|count} 条</div>
+  </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+<script>
+layui.use(['layer'], function () {
+    var layer = layui.layer;
+    function post(data, cb) {
+        var fd = new FormData();
+        Object.keys(data).forEach(function (k) { fd.append(k, data[k]); });
+        fetch('/user/api', {method: 'POST', body: fd})
+            .then(function (r) { return r.json(); })
+            .then(function (d) { cb(d); })
+            .catch(function () { layer.msg('网络异常，请重试', {icon: 2}); });
+    }
+    document.getElementById('btnAddIpwl').addEventListener('click', function () {
+        var ip = document.getElementById('ipInput').value.trim();
+        var remark = document.getElementById('remarkInput').value.trim();
+        if (!ip) { layer.msg('请输入IP地址', {icon: 2}); return; }
+        var i = layer.load(2);
+        post({action: 'ipwlAdd', ip: ip, remark: remark}, function (d) {
+            layer.close(i);
+            if (d.code === 1) { layer.msg(d.msg, {icon: 1, time: 1000}, function () { location.reload(); }); }
+            else { layer.msg(d.msg, {icon: 2}); }
+        });
+    });
+    document.querySelectorAll('a[data-del]').forEach(function (a) {
+        a.addEventListener('click', function () {
+            var id = a.getAttribute('data-del');
+            layer.confirm('确定删除该IP？', {icon: 3, title: '提示'}, function (idx) {
+                layer.close(idx);
+                var i = layer.load(2);
+                post({action: 'ipwlDel', id: id}, function (d) {
+                    layer.close(i);
+                    if (d.code === 1) { layer.msg(d.msg, {icon: 1, time: 1000}, function () { location.reload(); }); }
+                    else { layer.msg(d.msg, {icon: 2}); }
+                });
+            });
+        });
+    });
+});
+</script>
+</body>
+</html>

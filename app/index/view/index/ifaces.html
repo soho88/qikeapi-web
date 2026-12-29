@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="keywords" content="{$siteKeywords}">
+<meta name="description" content="{$siteDescription}">
+<title>全部接口 - {$siteName}</title>
+<link rel="icon" href="{$siteIco}" type="image/x-icon">
+<script>if(localStorage.getItem('dk_theme')==='dark')document.documentElement.classList.add('dark');</script>
+<link rel="stylesheet" href="/static/front/css/front.css?v=20261108">
+<style>
+/* 顶部搜索框 */
+.nav-search{display:flex;align-items:center;margin:0 16px}
+.nav-search input{width:210px;height:34px;border:1px solid #dcdfe6;border-radius:17px 0 0 17px;padding:0 16px;font-size:13px;color:#606266;outline:none;background:#f5f7fa;transition:border-color .2s,background .2s}
+.nav-search input:focus{border-color:#2d8cf0;background:#fff}
+.nav-search button{height:34px;padding:0 16px;border:1px solid #2d8cf0;background:#2d8cf0;color:#fff;border-radius:0 17px 17px 0;cursor:pointer;font-size:13px;transition:background .2s}
+.nav-search button:hover{background:#2468c0}
+/* 页面标题区 */
+.page-head{background:linear-gradient(135deg,#0d1f3c 0%,#14305c 55%,#1b3a6e 100%);padding:54px 0 42px;text-align:center;position:relative;overflow:hidden}
+.page-head::before{content:'';position:absolute;left:50%;top:-120px;transform:translateX(-50%);width:560px;height:560px;background:radial-gradient(circle,rgba(90,162,255,.15) 0%,transparent 60%);pointer-events:none}
+.page-head h1{font-size:32px;color:#fff;margin:0 0 12px;font-weight:800;letter-spacing:.5px}
+.page-head p{color:#93abcc;font-size:15px;margin:0;letter-spacing:.2px}
+.page-head .count{color:#5aa2ff;font-weight:700}
+.page-head .crumb{color:#7d96b8;font-size:12px;letter-spacing:3px;text-transform:uppercase;margin:0 0 14px}
+/* 筛选栏 */
+.filter-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.filter-bar select{height:38px;border:1px solid #e0e4ea;border-radius:19px;padding:0 16px 0 16px;padding-right:34px;font-size:13px;color:#3c4a5e;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2390a0b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;transition:border-color .2s,box-shadow .2s}
+.filter-bar select:hover,.filter-bar select:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.12)}
+.filter-bar select::-ms-expand{display:none}
+.art-pager{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.art-pager .pg-btn,.art-pager .pg-num{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 12px;border:1px solid #e0e4ea;border-radius:8px;background:#fff;color:#3c4a5e;font-size:13px;text-decoration:none;transition:border-color .2s,color .2s,background .2s}
+.art-pager a.pg-btn:hover,.art-pager a.pg-num:hover{border-color:#7c3aed;color:#7c3aed}
+.art-pager a.on{background:linear-gradient(135deg,#7c3aed,#5b21b6);border-color:transparent;color:#fff;font-weight:600}
+.art-pager .pg-btn.disabled{color:#c2c8d2;cursor:not-allowed}
+.art-pager .pg-dots{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:36px;color:#9aa6b8;font-size:13px}
+html.dark .art-pager .pg-btn,html.dark .art-pager .pg-num{background:var(--card2);border-color:var(--line);color:var(--txt)}
+html.dark .art-pager a.pg-btn:hover,html.dark .art-pager a.pg-num:hover{border-color:var(--primary);color:var(--primary)}
+html.dark .art-pager a.on{background:linear-gradient(135deg,#7c3aed,#5b21b6);border-color:transparent;color:#fff}
+html.dark .art-pager .pg-btn.disabled{color:#5a6478;border-color:var(--line)}
+html.dark .art-pager .pg-dots{color:#5a6478}
+/* 卡片区 */
+.iface-body{display:flex;flex-direction:column}
+.empty-tip{padding:60px 0;text-align:center;color:#9aa6b8;font-size:14px}
+@media(max-width:640px){
+  .page-head{padding:40px 0 32px}
+  .page-head h1{font-size:26px}
+  .filter-bar select{flex:1;min-width:0}
+}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/"><img class="brand-logo" src="{$siteIco}" alt="{$logoTitle}">{$logoTitle}</a>
+    <div class="nav-links">
+      <a href="/">首页</a>
+      <a class="on" href="/ifaces">全部接口</a>
+      <a href="/articles">相关文章</a>
+    </div>
+    <form class="nav-search" action="/ifaces" method="get">
+      <input type="text" name="kw" placeholder="搜索API，如：二维码">
+      <button type="submit">搜索</button>
+    </form>
+    <div class="nav-right">
+      {if session('front_user')}
+      <a class="btn btn-ghost btn-sm" href="/user">用户中心</a>
+      <a class="btn btn-ghost btn-sm" href="/logout">退出</a>
+      {else /}
+      <a class="btn btn-primary btn-sm" href="/register">免费开始</a>
+      <a class="btn btn-ghost btn-sm" href="/login">登录</a>
+      {/if}
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题"><div class="knob"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></div></button>
+    <button class="nav-burger" id="navBurger" aria-label="菜单"><i></i><i></i><i></i></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="/">首页</a>
+  <a href="/ifaces" class="on">全部接口</a>
+  <a href="/articles">相关文章</a>
+  <form class="m-search" action="/ifaces" method="get">
+    <input type="text" name="kw" placeholder="搜索API，如：二维码">
+    <button type="submit">搜索</button>
+  </form>
+  <div class="m-actions">
+    {if session('front_user')}
+    <a class="btn btn-ghost" href="/user">用户中心</a>
+    <a class="btn btn-ghost" href="/logout">退出</a>
+    {else /}
+    <a class="btn btn-primary" href="/register">免费开始</a>
+    <a class="btn btn-ghost" href="/login">登录</a>
+    {/if}
+  </div>
+</div>
+
+<section class="page-head">
+  <div class="wrap">
+    <h1>{if $kw}搜索：{$kw}{else /}全部接口{/if}</h1>
+    <p>现开放 <span class="count">{$interfaceCount|default=0}</span> 个接口 · 免费接口直接调用，收费接口按次扣费 · <a href="/user" style="color:#5aa2ff">购买次数包 →</a></p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:24px">
+  <div class="wrap iface-body">
+    <div class="filter-bar">
+      <select id="cateFilter" onchange="filterCate()">
+        <option value="">全部接口</option>
+        {volist name="cates" id="c"}
+        <option value="{$c.id}" {if $cate==$c.id}selected{/if}>{$c.title}（{$cateCount[$c.id]|default=0}）</option>
+        {/volist}
+      </select>
+      <select id="chargeFilter" onchange="filterCate()">
+        <option value="">全部计费</option>
+        <option value="0" {if $charge==='0'}selected{/if}>免费</option>
+        <option value="1" {if $charge==='1'}selected{/if}>付费</option>
+      </select>
+    </div>
+    <div class="api-cards" id="ifaceCards">
+      {volist name="interfaces" id="vo" empty="<div class='empty-tip'>暂无接口，请稍后</div>"}
+      <a class="api-card" href="{$vo.url}" data-cate="{$vo.cate_id}" data-charge="{$vo.charge_type}">
+        <div class="api-card-top">
+          <span class="api-icon">{if $vo.icon}<img src="{$vo.icon}" alt="{$vo.title}">{else /}{$vo.title_initial|default='-'}{/if}</span>
+          <div class="api-card-main">
+            <div class="api-card-title-row">
+              <h3>{$vo.title}</h3>
+              <span class="api-card-chips">
+                {if $vo.charge_type==0}<span class="tag free">免费</span>{else /}<span class="tag points">{$vo.charge_text}</span>{/if}
+                {if $vo.auth_required==1}<span class="tag key">KEY必填</span>{/if}
+              </span>
+            </div>
+          </div>
+        </div>
+        <p class="api-card-desc">{$vo.description|default=''}</p>
+        <div class="api-card-foot"><span class="calls">{$vo.call_text|default=0} 调用</span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="arr"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></div>
+      </a>
+      {/volist}
+    </div>
+    {if $totalPages > 1}
+    <div class="art-pager" style="margin-top:28px;justify-content:center">
+      {if $page<=1}<span class="pg-btn disabled">上一页</span>{else /}<a class="pg-btn" href="/ifaces?page={$page-1}&cate={$cate}&charge={$charge}&kw={$kw}">上一页</a>{/if}
+      {volist name="pageItems" id="pi"}
+      {if $pi.type == 'num'}
+      <a class="pg-num {if $pi.val==$page}on{/if}" href="/ifaces?page={$pi.val}&cate={$cate}&charge={$charge}&kw={$kw}">{$pi.val}</a>
+      {else /}
+      <span class="pg-dots">…</span>
+      {/if}
+      {/volist}
+      {if $page>=$totalPages}<span class="pg-btn disabled">下一页</span>{else /}<a class="pg-btn" href="/ifaces?page={$page+1}&cate={$cate}&charge={$charge}&kw={$kw}">下一页</a>{/if}
+    </div>
+    {/if}
+  </div>
+</section>
+
+{include file="public/footer" /}
+<script>
+function filterCate(){
+  var cid = document.getElementById('cateFilter').value;
+  var chg = document.getElementById('chargeFilter').value;
+  var kw = new URLSearchParams(location.search).get('kw') || '';
+  location.href = '/ifaces?cate=' + cid + '&charge=' + chg + (kw ? '&kw=' + encodeURIComponent(kw) : '');
+}
+</script>
+<script>
+document.getElementById('navBurger').addEventListener('click', function () {
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+</script>
+<script>
+(function(){
+  var t = document.getElementById('themeToggle');
+  if (!t) return;
+  t.addEventListener('click', function () {
+    var d = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('dk_theme', d ? 'dark' : 'light');
+  });
+})();
+</script>
+</body>
+</html>

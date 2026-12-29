@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>实名认证 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}#qrcode canvas{display:none}</style>
+</head>
+<body class="pear-container">
+<div class="layui-row layui-col-space15">
+  <div class="layui-col-md7">
+    <div class="layui-card">
+      <div class="layui-card-header">实名认证</div>
+      <div class="layui-card-body">
+
+        <!-- 已认证状态 -->
+        {if $user.certify_status == 2}
+        <div class="layui-elem-quote" style="font-size:14px">
+          <p style="color:#16b777;font-weight:bold;font-size:16px"><i class="layui-icon layui-icon-ok-circle"></i> 已通过实名认证</p>
+          <p style="margin-top:8px">认证姓名：{$realNameMask|default='--'}</p>
+          <p style="margin-top:6px">身份证号：{$idCardMask|default='--'}</p>
+          {if $user.certify_time}<p style="margin-top:6px;color:#999">认证时间：{$user.certify_time|date='Y-m-d H:i'}</p>{/if}
+        </div>
+        {else}
+
+        <!-- 未认证：填写表单 -->
+        <div id="certFormBox">
+          <div class="layui-elem-quote" style="font-size:13px">
+            <p>请填写与支付宝账户一致的<strong>真实姓名</strong>和<strong>身份证号</strong>，提交后用支付宝 App 扫码完成人脸核验。</p>
+            <p style="margin-top:6px">认证通过后账号将标记为<strong style="color:#2d8cf0">已实名</strong>，可用于高权限接口与信用保障。</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:20px;margin-bottom:18px">
+            <label for="certName" style="flex:none;color:#666;font-size:13px;white-space:nowrap">真实姓名</label>
+            <input type="text" id="certName" class="layui-input" placeholder="请输入真实姓名" maxlength="30" style="flex:1 1 auto;min-width:0;max-width:460px;box-sizing:border-box">
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+            <label for="certNo" style="flex:none;color:#666;font-size:13px;white-space:nowrap">身份证号</label>
+            <input type="text" id="certNo" class="layui-input" placeholder="请输入18位身份证号" maxlength="18" style="flex:1 1 auto;min-width:0;max-width:460px;box-sizing:border-box">
+          </div>
+          <div style="margin-bottom:6px">
+            <button class="pear-btn pear-btn-primary" style="width:100%;max-width:520px;box-sizing:border-box" id="btnCertify">提交并生成认证码</button>
+          </div>
+          {if $user.certify_status == 1}
+          <div style="color:#ff9800;font-size:12px;margin-top:6px">检测到有进行中的认证，可重新发起。</div>
+          {/if}
+        </div>
+
+        <!-- 认证中：扫码引导页 -->
+        <div id="certScanBox" style="display:none;text-align:center">
+          <div class="layui-elem-quote" style="font-size:14px">
+            <p style="font-weight:bold;font-size:16px;color:#2d8cf0">请使用支付宝 App 扫码完成实名认证</p>
+            <p style="margin-top:6px;color:#999">打开支付宝「扫一扫」，扫描下方二维码</p>
+          </div>
+          <div style="margin:24px 0;display:flex;justify-content:center;align-items:center">
+            <div id="qrcode" style="width:220px;height:220px;padding:10px;border:1px solid #e6e6e6;border-radius:10px;background:#fff;display:flex;justify-content:center;align-items:center"></div>
+          </div>
+          <div style="color:#666;font-size:13px;margin-bottom:6px">扫码后请在手机支付宝中完成人脸核验</div>
+          <div style="color:#ff9800;font-size:13px;margin-bottom:16px" id="certScanTip">等待扫码认证中...</div>
+          <div>
+            <button class="pear-btn" id="btnCheckStatus" style="margin-right:10px">我已认证完成，刷新状态</button>
+            <button class="pear-btn" id="btnRestart" type="button">重新发起</button>
+          </div>
+        </div>
+        {/if}
+      </div>
+    </div>
+  </div>
+  <div class="layui-col-md5">
+    <div class="layui-card">
+      <div class="layui-card-header">认证说明</div>
+      <div class="layui-card-body">
+        <div class="layui-elem-quote" style="font-size:15px">
+          <p>1. 实名认证由支付宝提供，仅用于核验身份真实性</p>
+          <p style="margin-top:6px">2. 认证通过后可以使用高权限接口</p>
+          <p style="margin-top:6px">3. 认证成功后暂不支持修改，请确保信息准确</p>
+          <p style="margin-top:6px">4. 未认证账号同样可使用平台基础功能</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+<script src="/static/qike/component/qrcode/qrcode.min.js"></script>
+<script>
+(function(){
+    var pollingTimer = null;
+    // 回跳/刷新后自动查询认证结果（certify_id 由服务端按当前用户关联）
+    var saved = sessionStorage.getItem('dk_certify_id');
+    if (saved || window.location.search.indexOf('certify') >= 0) {
+        checkStatus(saved || '');
+    }
+    var btn = document.getElementById('btnCertify');
+    if (!btn) return;
+    btn.addEventListener('click', function(){
+        var name = document.getElementById('certName').value.trim();
+        var no   = document.getElementById('certNo').value.trim();
+        if (name.length < 2) { layui.layer.msg('请填写真实姓名'); return; }
+        if (!/^(\d{15}|\d{17}[\dXx])$/.test(no)) { layui.layer.msg('身份证号格式不正确'); return; }
+        var fd = new FormData();
+        fd.append('action','certifyInit');
+        fd.append('cert_name', name);
+        fd.append('cert_no', no);
+        btn.disabled = true;
+        btn.textContent = '正在生成认证码...';
+        fetch('/user/api', {method:'POST', body:fd}).then(function(r){return r.json()}).then(function(d){
+            if (d.code === 1) {
+                sessionStorage.setItem('dk_certify_id', d.certify_id);
+                sessionStorage.setItem('dk_cert_name', name);
+                sessionStorage.setItem('dk_cert_no', no);
+                showScan(d.url, name, no);
+            } else {
+                btn.disabled = false;
+                btn.textContent = '提交并生成认证码';
+                layui.layer.msg(d.msg);
+            }
+        }).catch(function(){
+            btn.disabled = false;
+            btn.textContent = '提交并生成认证码';
+            layui.layer.msg('网络异常，请稍后重试');
+        });
+    });
+
+    // 渲染扫码认证引导页
+    function showScan(url, name, no){
+        document.getElementById('certFormBox').style.display = 'none';
+        document.getElementById('certScanBox').style.display = 'block';
+        // 生成二维码（支付宝扫一扫，L 级纠错降低密集度）
+        var qr = new QRCode(document.getElementById('qrcode'), {
+            text: url, width: 220, height: 220,
+            colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L
+        });
+        // 轮询认证结果（每 2 秒）
+        if (pollingTimer) clearInterval(pollingTimer);
+        pollingTimer = setInterval(function(){ checkStatus('', name, no); }, 2000);
+        document.getElementById('btnCheckStatus').addEventListener('click', function(){
+            checkStatus('', name, no, true);
+        });
+        document.getElementById('btnRestart').addEventListener('click', function(){
+            if (pollingTimer) clearInterval(pollingTimer);
+            location.reload();
+        });
+    }
+
+    // 查询认证结果
+    function checkStatus(certifyId, name, no, manual){
+        var fd = new FormData();
+        fd.append('action','certifyStatus');
+        fd.append('certify_id', certifyId || '');
+        fd.append('cert_name', name || sessionStorage.getItem('dk_cert_name') || '');
+        fd.append('cert_no', no || sessionStorage.getItem('dk_cert_no') || '');
+        fetch('/user/api', {method:'POST', body:fd}).then(function(r){return r.json()}).then(function(d){
+            if (d.code === 1) {
+                if (pollingTimer) clearInterval(pollingTimer);
+                sessionStorage.removeItem('dk_certify_id');
+                sessionStorage.removeItem('dk_cert_name');
+                sessionStorage.removeItem('dk_cert_no');
+                layui.layer.msg('实名认证成功');
+                setTimeout(function(){ location.reload(); }, 800);
+            } else {
+                var tip = document.getElementById('certScanTip');
+                if (tip) {
+                    var msg = d.msg || '尚未认证成功';
+                    tip.textContent = msg;
+                    tip.style.color = '#ff9800';
+                }
+                // 手动点击刷新但未认证成功时，明确弹提示
+                if (manual) {
+                    layui.layer.msg((d.msg || '尚未认证成功') + '，请先完成支付宝人脸核验', {time: 2500});
+                }
+            }
+        });
+    }
+})();
+</script>
+</body>
+</html>

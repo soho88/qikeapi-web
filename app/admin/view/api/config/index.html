@@ -1,0 +1,572 @@
+<div class="layuimini-container">
+    <div class="layuimini-main">
+
+        <div class="layui-tabs layui-tabs-card layui-panel">
+            <ul class="layui-tabs-header layui-bg-tint">
+                <li class="layui-this" data-group="base">基础设置</li>
+                <li data-group="pay">支付配置</li>
+                <li data-group="oauth">第三方登录</li>
+                <li data-group="register">注册设置</li>
+                <li data-group="certify">实名认证</li>
+                <li data-group="sms">短信配置</li>
+                <li data-group="mail">邮件配置</li>
+                <li data-group="notice">用户公告</li>
+                <li data-group="links">友情链接</li>
+                <li data-group="cache">缓存设置</li>
+            </ul>
+            <div class="layui-tabs-body">
+
+                <div class="layui-tabs-item layui-show">
+                    <form id="app-form" class="layui-form layuimini-form">
+                        <input type="hidden" name="group" value="base">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label required">站点名称</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="site_name" class="layui-input" placeholder="站点名称" value="{$data.base.site_name|default='启科API'}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">关键词</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="site_keywords" class="layui-input" placeholder="SEO关键词" value="{$data.base.site_keywords|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item layui-form-text">
+                            <label class="layui-form-label">站点描述</label>
+                            <div class="layui-input-block">
+                                <textarea name="site_description" class="layui-textarea" placeholder="SEO描述">{$data.base.site_description|default=''}</textarea>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">备案号</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="beian" class="layui-input" placeholder="如：京ICP备xxxxxxxx号" value="{$data.base.beian|default=''}">
+                                <tip>显示在前台页尾版权行</tip>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">全局限流(次/分钟)</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="rate_limit" class="layui-input" lay-affix="number" placeholder="单IP每分钟请求上限" value="{$data.base.rate_limit|default='120'}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">邀请返佣比例(%)</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="invite_rate" class="layui-input" lay-affix="number" placeholder="被邀请人充值分给邀请人的比例" value="{$data.base.invite_rate|default='3'}">
+                                <tip>被邀请人每次充值，邀请人按该比例获得分成（0 表示关闭返佣），前台"邀请返佣"面板同步展示</tip>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">注册赠送体验金(元)</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="register_gift" class="layui-input" lay-affix="number" step="0.01" min="0" placeholder="新用户注册赠送的体验金余额" value="{$data.base.register_gift|default='0'}">
+                                <tip>新用户注册成功即赠送该金额到余额，并写入余额明细（0 表示关闭赠送）</tip>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">调用日志异步</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="log_async" value="1" title="开启(Redis队列)" {if 1==$data.base.log_async}checked{/if} {if $log_queue_ok != true}disabled{/if}>
+                                <input type="radio" name="log_async" value="0" title="关闭(同步写入)" {if 0==$data.base.log_async}checked{/if}>
+                                <tip>高并发下建议开启，由消费进程写入数据库。开启要求 Redis 已配置且能连通（走独立 Redis 连接，与缓存驱动无关）</tip>
+                                {if $log_queue_ok != true}
+                                <div style="margin-top:6px;color:#ff5722;font-size:12px;line-height:20px">
+                                    Redis 队列当前不可用：{$log_queue_err}。请先到「缓存设置」检查 Redis 地址、端口、密码，修复连通后本项才能开启。
+                                </div>
+                                {/if}
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">调用日志保留天数</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="api_log_keep_days" class="layui-input" lay-affix="number" min="0" placeholder="超过该天数的调用日志将被清理" value="{$data.base.api_log_keep_days|default='30'}">
+                                <tip>0 表示不清理；默认 30 天。需配合计划任务每日执行：php think clean-api-log</tip>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">余额明细保留天数</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="balance_log_keep_days" class="layui-input" lay-affix="number" min="0" placeholder="超过该天数的余额明细将被清理" value="{$data.base.balance_log_keep_days|default='30'}">
+                                <tip>0 表示不清理；默认 30 天。需配合计划任务每日执行：php think clean-balance-log</tip>
+                            </div>
+                        </div>
+                        <div class="hr-line"></div>
+                        <div class="layui-form-item text-center">
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit="api.config/save" data-refresh="false">确认</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="layui-tabs-item">
+                    <form id="app-form" class="layui-form layuimini-form">
+                        <input type="hidden" name="group" value="pay">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">支付宝支付开关</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="alipay_enabled" value="1" title="开启" {if 1==$data.pay.alipay_enabled}checked{/if}>
+                                <input type="radio" name="alipay_enabled" value="0" title="关闭" {if 0==$data.pay.alipay_enabled}checked{/if}>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">支付宝AppID</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="alipay_app_id" class="layui-input" placeholder="开放平台应用AppID" value="{$data.pay.alipay_app_id|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item layui-form-text">
+                            <label class="layui-form-label">支付宝应用私钥</label>
+                            <div class="layui-input-block">
+                                <textarea name="alipay_private_key" class="layui-textarea" rows="5" placeholder="RSA2 应用私钥">{$data.pay.alipay_private_key|default=''}</textarea>
+                            </div>
+                        </div>
+                        <div class="layui-form-item layui-form-text">
+                            <label class="layui-form-label">支付宝公钥</label>
+                            <div class="layui-input-block">
+                                <textarea name="alipay_public_key" class="layui-textarea" rows="3" placeholder="支付宝公钥">{$data.pay.alipay_public_key|default=''}</textarea>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">微信支付开关</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="wechat_enabled" value="1" title="开启" {if 1==$data.pay.wechat_enabled}checked{/if}>
+                                <input type="radio" name="wechat_enabled" value="0" title="关闭" {if 0==$data.pay.wechat_enabled}checked{/if}>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">微信商户号</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="wechat_mch_id" class="layui-input" placeholder="微信支付商户号" value="{$data.pay.wechat_mch_id|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">微信AppID</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="wechat_app_id" class="layui-input" placeholder="公众号/小程序AppID" value="{$data.pay.wechat_app_id|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">APIv3密钥</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="wechat_api_v3_key" class="layui-input" placeholder="APIv3密钥" value="{$data.pay.wechat_api_v3_key|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">证书序列号</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="wechat_serial_no" class="layui-input" placeholder="商户证书序列号" value="{$data.pay.wechat_serial_no|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item layui-form-text">
+                            <label class="layui-form-label">商户API私钥</label>
+                            <div class="layui-input-block">
+                                <textarea name="wechat_private_key" class="layui-textarea" rows="5" placeholder="商户API证书私钥(apiclient_key.pem)">{$data.pay.wechat_private_key|default=''}</textarea>
+                            </div>
+                        </div>
+                        <div class="layui-form-item layui-form-text">
+                            <label class="layui-form-label">平台证书</label>
+                            <div class="layui-input-block">
+                                <textarea name="wechat_platform_cert" class="layui-textarea" rows="5" placeholder="微信支付平台证书（PEM），用于回调验签">{$data.pay.wechat_platform_cert|default=''}</textarea>
+                                <tip>从微信商户平台下载平台证书或通过证书接口获取；不配置将拒绝所有微信支付回调</tip>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">平台证书序列号</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="wechat_platform_serial" class="layui-input" placeholder="可选，填写后会校验回调头 Wechatpay-Serial" value="{$data.pay.wechat_platform_serial|default=''}">
+                            </div>
+                        </div>
+                        <div class="hr-line"></div>
+                        <div class="layui-form-item text-center">
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit="api.config/save" data-refresh="false">确认</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="layui-tabs-item">
+                    <form id="app-form" class="layui-form layuimini-form">
+                        <input type="hidden" name="group" value="oauth">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">微信登录开关</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="wx_login_enabled" value="1" title="开启" {if 1==$data.oauth.wx_login_enabled}checked{/if}>
+                                <input type="radio" name="wx_login_enabled" value="0" title="关闭" {if 0==$data.oauth.wx_login_enabled}checked{/if}>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">微信AppID</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="wx_appid" class="layui-input" placeholder="微信开放平台AppID" value="{$data.oauth.wx_appid|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">微信AppSecret</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="wx_secret" class="layui-input" placeholder="AppSecret" value="{$data.oauth.wx_secret|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">QQ登录开关</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="qq_login_enabled" value="1" title="开启" {if 1==$data.oauth.qq_login_enabled}checked{/if}>
+                                <input type="radio" name="qq_login_enabled" value="0" title="关闭" {if 0==$data.oauth.qq_login_enabled}checked{/if}>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">QQ互联AppID</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="qq_appid" class="layui-input" placeholder="QQ互联AppID" value="{$data.oauth.qq_appid|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">QQ互联AppKey</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="qq_secret" class="layui-input" placeholder="QQ互联AppKey" value="{$data.oauth.qq_secret|default=''}">
+                            </div>
+                        </div>
+                        <div class="hr-line"></div>
+                        <div class="layui-form-item text-center">
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit="api.config/save" data-refresh="false">确认</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="layui-tabs-item">
+                    <form id="app-form" class="layui-form layuimini-form">
+                        <input type="hidden" name="group" value="register">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">注册邮箱验证</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="register_email_verify" value="1" title="开启" {if 1==$data.register.register_email_verify}checked{/if}>
+                                <input type="radio" name="register_email_verify" value="0" title="关闭" {if 0==$data.register.register_email_verify}checked{/if}>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-input-block">
+                                <tip>开启：注册页必须填写邮箱并获取邮箱验证码才能注册（依赖「邮件配置」已开启）。关闭：注册不再校验邮箱验证码，邮箱仍用于找回密码与站内通知。</tip>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">第三方自动建号</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="oauth_auto_create" value="1" title="开启" {if 1==$data.register.oauth_auto_create}checked{/if}>
+                                <input type="radio" name="oauth_auto_create" value="0" title="关闭" {if 0==$data.register.oauth_auto_create}checked{/if}>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-input-block">
+                                <tip>开启：第三方账号（微信）首次登录且未绑定任何平台账号时，自动创建账号并完成绑定。关闭：未绑定的第三方账号登录会提示先注册/登录再绑定。</tip>
+                            </div>
+                        </div>
+                        <div class="hr-line"></div>
+                        <div class="layui-form-item text-center">
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit="api.config/save" data-refresh="false">确认</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="layui-tabs-item">
+                    <form id="app-form" class="layui-form layuimini-form">
+                        <input type="hidden" name="group" value="certify">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">支付宝实名认证开关</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="alipay_certify_enabled" value="1" title="开启" {if 1==$data.certify.alipay_certify_enabled}checked{/if}>
+                                <input type="radio" name="alipay_certify_enabled" value="0" title="关闭" {if 0==$data.certify.alipay_certify_enabled}checked{/if}>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">认证应用AppID</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="alipay_certify_app_id" class="layui-input" placeholder="开放平台应用AppID" value="{$data.certify.alipay_certify_app_id|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item layui-form-text">
+                            <label class="layui-form-label">应用私钥</label>
+                            <div class="layui-input-block">
+                                <textarea name="alipay_certify_private_key" class="layui-textarea" rows="5" placeholder="RSA2 应用私钥">{$data.certify.alipay_certify_private_key|default=''}</textarea>
+                            </div>
+                        </div>
+                        <div class="layui-form-item layui-form-text">
+                            <label class="layui-form-label">支付宝公钥</label>
+                            <div class="layui-input-block">
+                                <textarea name="alipay_certify_public_key" class="layui-textarea" rows="3" placeholder="支付宝公钥">{$data.certify.alipay_certify_public_key|default=''}</textarea>
+                            </div>
+                        </div>
+                        <div class="hr-line"></div>
+                        <div class="layui-form-item text-center">
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit="api.config/save" data-refresh="false">确认</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="layui-tabs-item">
+                    <form id="app-form" class="layui-form layuimini-form">
+                        <input type="hidden" name="group" value="sms">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">阿里云短信开关</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="sms_enabled" value="1" title="开启" {if 1==$data.sms.sms_enabled}checked{/if}>
+                                <input type="radio" name="sms_enabled" value="0" title="关闭" {if 0==$data.sms.sms_enabled}checked{/if}>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">AccessKey ID</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="sms_access_key_id" class="layui-input" placeholder="阿里云AccessKey ID" value="{$data.sms.sms_access_key_id|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">AccessKey Secret</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="sms_access_key_secret" class="layui-input" placeholder="阿里云AccessKey Secret" value="{$data.sms.sms_access_key_secret|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">短信签名</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="sms_sign_name" class="layui-input" placeholder="短信签名（不含【】括号）" value="{$data.sms.sms_sign_name|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">验证码模板CODE</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="sms_template_code" class="layui-input" placeholder="模板CODE，如 SMS_1234567890（变量须含 code）" value="{$data.sms.sms_template_code|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item" style="border-top:1px dashed #e6e6e6;padding-top:16px;margin-top:16px;">
+                            <label class="layui-form-label">测试短信</label>
+                            <div class="layui-input-inline" style="width:260px;">
+                                <input type="text" id="smsTestTo" class="layui-input" placeholder="输入接收手机号后发送测试">
+                            </div>
+                            <button type="button" id="btnSmsTest" class="layui-btn layui-btn-normal layui-btn-sm"><i class="layui-icon layui-icon-notice"></i> 发送测试短信</button>
+                            <tip>使用上方表单当前配置发送一条测试短信（无需先保存）</tip>
+                        </div>
+                        <div class="hr-line"></div>
+                        <div class="layui-form-item text-center">
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit="api.config/save" data-refresh="false">确认</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="layui-tabs-item">
+                    <form id="app-form" class="layui-form layuimini-form">
+                        <input type="hidden" name="group" value="mail">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">邮件发送开关</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="mail_enabled" value="1" title="开启" {if 1==$data.mail.mail_enabled}checked{/if}>
+                                <input type="radio" name="mail_enabled" value="0" title="关闭" {if 0==$data.mail.mail_enabled}checked{/if}>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">SMTP主机</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="mail_host" class="layui-input" placeholder="如 smtp.qq.com / smtp.163.com" value="{$data.mail.mail_host|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">SMTP端口</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="mail_port" class="layui-input" lay-affix="number" placeholder="465(SSL) / 587(TLS)" value="{$data.mail.mail_port|default='465'}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">邮箱账号</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="mail_username" class="layui-input" placeholder="发件邮箱账号" value="{$data.mail.mail_username|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">邮箱授权码</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="mail_password" class="layui-input" placeholder="SMTP授权密码" value="{$data.mail.mail_password|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">加密方式</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="mail_encryption" value="ssl" title="SSL" {if 'ssl'==$data.mail.mail_encryption}checked{/if}>
+                                <input type="radio" name="mail_encryption" value="tls" title="TLS" {if 'tls'==$data.mail.mail_encryption}checked{/if}>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">发件人地址</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="mail_from" class="layui-input" placeholder="一般与邮箱账号一致" value="{$data.mail.mail_from|default=''}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">发件人名称</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="mail_from_name" class="layui-input" placeholder="收件人看到的发件人名称" value="{$data.mail.mail_from_name|default='启科API'}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item" style="border-top:1px dashed #e6e6e6;padding-top:16px;margin-top:16px;">
+                            <label class="layui-form-label">测试邮件</label>
+                            <div class="layui-input-inline" style="width:260px;">
+                                <input type="text" id="mailTestTo" class="layui-input" placeholder="输入收件邮箱后发送测试">
+                            </div>
+                            <button type="button" id="btnMailTest" class="layui-btn layui-btn-normal layui-btn-sm"><i class="layui-icon layui-icon-email"></i> 发送测试邮件</button>
+                            <tip>使用上方表单当前配置发送一封测试邮件（无需先保存）</tip>
+                        </div>
+                        <div class="hr-line"></div>
+                        <div class="layui-form-item text-center">
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit="api.config/save" data-refresh="false">确认</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="layui-tabs-item">
+                    <form id="app-form" class="layui-form layuimini-form">
+                        <input type="hidden" name="group" value="notice">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">公告栏标题</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="notice_bar_title" class="layui-input" placeholder="首页平台公告栏左侧标题" value="{$data.notice.notice_bar_title|default='平台公告'}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">公告内容</label>
+                            <div class="layui-input-block">
+                                <textarea name="notice_list" class="layui-textarea" rows="8" placeholder="每行一条公告，保存后用户中心首页公告栏按顺序展示">{$data.notice.notice_list|default=''}</textarea>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-input-block">
+                                <tip>每行一条，自动忽略空行；多条按顺序展示在用户中心首页公告栏</tip>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">余额提醒阈值</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="balance_threshold" class="layui-input" value="{$data.notice.balance_threshold|default='10'}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-input-block">
+                                <tip>账户余额低于该值（元）时，向用户发送站内通知提醒充值</tip>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">到期提醒天数</label>
+                            <div class="layui-input-block">
+                                <input type="number" name="expire_notify_days" class="layui-input" value="{$data.notice.expire_notify_days|default='7'}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-input-block">
+                                <tip>次数包剩余有效天数小于等于该值时，向用户发送站内通知提醒续费（含已过期）</tip>
+                            </div>
+                        </div>
+                        <div class="hr-line"></div>
+                        <div class="layui-form-item text-center">
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit="api.config/save" data-refresh="false">确认</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="layui-tabs-item">
+                    <form id="app-form" class="layui-form layuimini-form">
+                        <input type="hidden" name="group" value="links">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">友情链接</label>
+                            <div class="layui-input-block">
+                                <textarea name="friend_links" class="layui-textarea" rows="8" placeholder="每行一条：站点名称|URL&#10;例如：&#10;百度|https://www.baidu.com&#10;百度|https://www.baidu.com">{$data.links.friend_links|default=''}</textarea>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-input-block">
+                                <tip>每行一条：站点名称|URL，自动忽略空行；显示在前台首页页尾"友情链接"区块</tip>
+                            </div>
+                        </div>
+                        <div class="hr-line"></div>
+                        <div class="layui-form-item text-center">
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit="api.config/save" data-refresh="false">确认</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="layui-tabs-item">
+                    <form id="app-form" class="layui-form layuimini-form">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">缓存驱动</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="cache_driver" value="file" title="文件缓存" {if $cache_driver!='redis'}checked{/if}>
+                                <input type="radio" name="cache_driver" value="redis" title="Redis 缓存" {if $cache_driver=='redis'}checked{/if}>
+                                <tip>文件缓存：无需额外服务，适合中小流量站点；Redis 缓存：读写更快，适合高并发，需服务器已安装并启动 Redis。</tip>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">Redis 连接</label>
+                            <div class="layui-input-block">
+                                <input type="text" class="layui-input" readonly
+                                       value="{$redis_host}:{$redis_port} · 密码{if $redis_pass_set}已设置{else}未设置{/if}{if !$redis_ext} · PHP 未安装 redis 扩展{/if}">
+                                <tip>地址、端口、密码来自 .env（REDIS_HOST / REDIS_PORT / REDIS_PASSWORD），改完 .env 后刷新本页即可看到最新信息。</tip>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">连接测试</label>
+                            <div class="layui-input-block">
+                                <button type="button" id="btnCacheTest" class="layui-btn layui-btn-primary layui-btn-sm">测试 Redis 连接</button>
+                                <span id="cacheTestResult" style="margin-left:10px;line-height:30px"></span>
+                                <tip>切换为 Redis 缓存前会先自动测试，连不上会直接拦截，不会让站点白屏。</tip>
+                            </div>
+                        </div>
+                        <div class="hr-line"></div>
+                        <div class="layui-form-item text-center">
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit="api.config/cacheSave" data-refresh="false">确认</button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+// 后台入口后缀可自定义（如 /Tang2026Zheng/），从当前地址动态取，避免写死 /admin 造成 404
+var ADMIN_PATH = (window.CONFIG && CONFIG.ADMIN) ? CONFIG.ADMIN : (location.pathname.split('/')[1] || 'admin');
+document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'btnMailTest') {
+        var to = document.getElementById('mailTestTo').value.trim();
+        if (!to) { layer.msg('请先输入收件邮箱', {icon:2}); return; }
+        var form = document.querySelector('form input[name="group"][value="mail"]').closest('form');
+        var fd = new FormData(form);
+        fd.append('to', to);
+        fetch('/' + ADMIN_PATH + '/api.config/testMail', {method:'POST', body:fd})
+            .then(function(r){return r.json()})
+            .then(function(d){
+                if (d.code === 1) { layer.msg(d.msg, {icon:1}); }
+                else { layer.msg(d.msg, {icon:2}); }
+            })
+            .catch(function(){ layer.msg('请求失败，请检查网络', {icon:2}); });
+    }
+    if (e.target && e.target.id === 'btnSmsTest') {
+        var to = document.getElementById('smsTestTo').value.trim();
+        if (!to) { layer.msg('请先输入接收手机号', {icon:2}); return; }
+        if (!/^1[3-9]\d{9}$/.test(to)) { layer.msg('手机号格式不正确', {icon:2}); return; }
+        var form = document.querySelector('form input[name="group"][value="sms"]').closest('form');
+        var fd = new FormData(form);
+        fd.append('to', to);
+        fetch('/' + ADMIN_PATH + '/api.config/testSms', {method:'POST', body:fd})
+            .then(function(r){return r.json()})
+            .then(function(d){
+                if (d.code === 1) { layer.msg(d.msg, {icon:1}); }
+                else { layer.msg(d.msg, {icon:2}); }
+            })
+            .catch(function(){ layer.msg('请求失败，请检查网络', {icon:2}); });
+    }
+    if (e.target && e.target.id === 'btnCacheTest') {
+        var box = document.getElementById('cacheTestResult');
+        box.innerHTML = '<span style="color:#666">测试中…</span>';
+        fetch('/' + ADMIN_PATH + '/api.config/cacheTest', {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+            .then(function(r){return r.json()})
+            .then(function(d){
+                box.innerHTML = '<span style="color:' + (d.code === 1 ? '#16b777' : '#ff5722') + '">' + d.msg + '</span>';
+            })
+            .catch(function(){ box.innerHTML = '<span style="color:#ff5722">请求失败，请刷新页面重试</span>'; });
+    }
+});
+</script>

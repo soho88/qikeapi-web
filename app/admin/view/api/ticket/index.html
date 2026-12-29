@@ -1,0 +1,22 @@
+<div class="layuimini-container">
+    <div class="layuimini-main">
+        <table id="currentTable" class="layui-table layui-hide"
+               data-auth-delete="{:auth('api.ticket/delete')}"
+               lay-filter="currentTable">
+        </table>
+    </div>
+</div>
+<style>
+.tk-chat{max-height:46vh;overflow-y:auto;padding:4px 2px}
+.tk-msg{margin-bottom:14px;display:flex;flex-direction:column}
+.tk-msg .tk-meta{font-size:12px;color:#999;margin-bottom:4px}
+.tk-msg .tk-bubble{display:inline-block;max-width:86%;padding:8px 12px;border-radius:8px;line-height:1.7;word-break:break-all;font-size:14px}
+.tk-msg.me{align-items:flex-end}
+.tk-msg.me .tk-bubble{background:#2d8cf0;color:#fff}
+.tk-msg.admin{align-items:flex-start}
+.tk-msg.admin .tk-bubble{background:#f2f4f7;color:#333;border:1px solid #e8ebf0}
+.tk-detail-meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:#666;font-size:13px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed #eee}
+.tk-reply-box{margin-top:14px}
+.tk-reply-box textarea{width:100%;box-sizing:border-box;border:1px solid #dcdee2;border-radius:4px;padding:8px;font-size:14px;min-height:70px;resize:vertical}
+.tk-reply-box textarea:focus{outline:none;border-color:#2d8cf0}
+</style>

@@ -1,0 +1,165 @@
+<link rel="stylesheet" href="/static/admin/css/welcome.css?v={$version}" media="all">
+
+<div class="welcome">
+
+    <!-- Stats -->
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md3">
+            <div class="s-card">
+                <div class="s-icon s-i1"><i class="fa fa-users"></i></div>
+                <div class="s-body">
+                    <div class="s-label">注册用户</div>
+                    <div class="s-value">{$stats.userCount|default=0}</div>
+                    <div class="s-foot"><i class="fa fa-user-plus s-up"></i> 今日新增 {$stats.todayReg|default=0} 人</div>
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-md3">
+            <div class="s-card">
+                <div class="s-icon s-i2"><i class="fa fa-cubes"></i></div>
+                <div class="s-body">
+                    <div class="s-label">科用接口</div>
+                    <div class="s-value">{$stats.ifaceOn|default=0}</div>
+                    <div class="s-foot"><i class="fa fa-th-list s-up"></i> 接口总数 {$stats.ifaceAll|default=0} 个</div>
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-md3">
+            <div class="s-card">
+                <div class="s-icon s-i3"><i class="fa fa-bar-chart"></i></div>
+                <div class="s-body">
+                    <div class="s-label">累计调用次数</div>
+                    <div class="s-value">{$stats.totalCall|default=0}</div>
+                    <div class="s-foot"><i class="fa fa-signal s-up"></i> 今日调用 {$stats.todayCall|default=0} 次</div>
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-md3">
+            <div class="s-card">
+                <div class="s-icon s-i4"><i class="fa fa-rmb"></i></div>
+                <div class="s-body">
+                    <div class="s-label">本月充值金额</div>
+                    <div class="s-value">¥{$stats.monthRecharge|default=0}</div>
+                    <div class="s-foot"><i class="fa fa-shopping-cart s-up"></i> 本月成交 {$stats.monthOrder|default=0} 单</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main + Sidebar -->
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md9">
+            <div class="layui-row layui-col-space15 ea-card-row">
+                <div class="layui-col-md6">
+                    <!-- Top Interface Ranking -->
+                    <div class="layui-card">
+                        <div class="layui-card-header"><i class="h-icon h-i1 fa fa-trophy"></i> 接口调用排行榜</div>
+                        <div class="layui-card-body">
+                            <div class="rank-list">
+                                {foreach $topInterfaces as $k=>$vo}
+                                <div style="display:flex;align-items:center;padding:9px 4px;border-bottom:1px dashed #eee;">
+                                    <span style="width:22px;height:22px;line-height:22px;text-align:center;border-radius:4px;font-size:12px;color:#fff;margin-right:10px;background:{if $k==0}#ff5722{elseif $k==1}#ffb800{elseif $k==2}#2d8cf0{else}#ccc{/if};">{$k+1}</span>
+                                    <span style="flex:1;font-size:13px;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{$vo.title}</span>
+                                    <span style="font-size:12px;color:#999;">{$vo.call_count} 次</span>
+                                </div>
+                                {/foreach}
+                                {if count($topInterfaces) == 0}<div style="padding:12px 4px;color:#999;font-size:13px;">暂无调用数据</div>{/if}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-col-md6 ">
+                    <!-- Today Overview -->
+                    <div class="layui-card">
+                        <div class="layui-card-header"><i class="h-icon h-i3 fa fa-dashboard"></i> 今日概况</div>
+                        <div class="layui-card-body">
+                            <div class="layui-row layui-col-space10">
+                                <div class="layui-col-xs6">
+                                    <div style="background:#f6f9ff;border-radius:8px;padding:14px 16px;margin-bottom:10px;">
+                                        <div style="font-size:12px;color:#888;">今日新增用户</div>
+                                        <div style="font-size:22px;font-weight:700;color:#2d8cf0;margin-top:4px;">{$stats.todayReg|default=0}</div>
+                                    </div>
+                                </div>
+                                <div class="layui-col-xs6">
+                                    <div style="background:#f0faf6;border-radius:8px;padding:14px 16px;margin-bottom:10px;">
+                                        <div style="font-size:12px;color:#888;">今日接口调用</div>
+                                        <div style="font-size:22px;font-weight:700;color:#16a085;margin-top:4px;">{$stats.todayCall|default=0}</div>
+                                    </div>
+                                </div>
+                                <div class="layui-col-xs6">
+                                    <div style="background:#fff8f0;border-radius:8px;padding:14px 16px;">
+                                        <div style="font-size:12px;color:#888;">今日充值金额</div>
+                                        <div style="font-size:22px;font-weight:700;color:#ff7700;margin-top:4px;">¥{$stats.todayRecharge|default=0}</div>
+                                    </div>
+                                </div>
+                                <div class="layui-col-xs6">
+                                    <div style="background:#f0faf6;border-radius:8px;padding:14px 16px;">
+                                        <div style="font-size:12px;color:#888;">今日成功订单</div>
+                                        <div style="font-size:22px;font-weight:700;color:#16a085;margin-top:4px;">{$stats.todayOrder|default=0}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-col-md12">
+                    <div class="layui-card">
+                        <div class="layui-card-header"><i class="h-icon h-i2 fa fa-line-chart"></i> 近7天接口调用趋势</div>
+                        <div class="layui-card-body">
+                            <div id="echarts-records" class="chart-box" style="height: 380px;" data-dates='{:json_encode($trendDates)}' data-counts='{:json_encode($trendCounts)}'></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="layui-col-md3">
+            <!-- Version -->
+            <div class="layui-card">
+                <div class="layui-card-header"><i class="h-icon h-i4 fa fa-info-circle"></i> 运行环境</div>
+                <table class="layui-table" lay-skin="line">
+                    <colgroup>
+                        <col width="100">
+                        <col>
+                    </colgroup>
+                    <tbody>
+                    <tr>
+                        <td>系统名称</td>
+                        <td><span class="layui-badge layui-bg-blue layui-border-radius">启科API接口管理系统 v1.2</span></td>
+                    </tr>
+                    <tr>
+                        <td>ThinkPHP</td>
+                        <td><span class="layui-badge layui-bg-cyan layui-border-radius">{$versions.tpVersion|default='-'}</span></td>
+                    </tr>
+                    <tr>
+                        <td>PHP版本</td>
+                        <td><span class="layui-badge layui-bg-green layui-border-radius">{$versions.phpVersion|default='-'}</span></td>
+                    </tr>
+                    <tr>
+                        <td>SQL版本</td>
+                        <td class="cell-muted">{$versions.sqlVersion|default='-'}</td>
+                    </tr>
+                    <tr>
+                        <td>Layui版本</td>
+                        <td><span class="layui-badge layui-bg-orange layui-border-radius" id="layui-version">-</span></td>
+                    </tr>
+                    <tr>
+                        <td>DEBUG模式</td>
+                        <td><span class="layui-badge {:env('APP_DEBUG')?'layui-bg-cyan':'layui-bg-gray'} layui-border-radius">{:env('APP_DEBUG')?'开启中':'已关闭'}</span></td>
+                    </tr>
+                    <tr>
+                        <td>jit 状态</td>
+                        <td><span class="layui-badge {$versions.jitStatus?'layui-bg-cyan':'layui-bg-gray'} layui-border-radius">{$versions.jitStatus?'已开启':'未开启'}</span></td>
+                    </tr>
+                    <tr>
+                        <td>composer</td>
+                        <td><span class="layui-badge layui-bg-cyan layui-border-radius" style="cursor:pointer;" lay-on="showComposerInfo">点击查看</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+

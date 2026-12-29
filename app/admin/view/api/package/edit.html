@@ -1,0 +1,81 @@
+<div class="layuimini-container">
+    <form id="app-form" class="layui-form layuimini-form">
+
+        <div class="layui-form-item">
+            <label class="layui-form-label required">关联接口</label>
+            <div class="layui-input-block">
+                <select name="interface_id" lay-verify="required" lay-reqtext="请选择关联接口">
+                    <option value="">请选择接口</option>
+                    {volist name='ifaceList' id='vo'}
+                    <option value="{$vo.id}" {if $row.interface_id==$vo.id}selected{/if}>{$vo.title}（{$vo.name}）</option>
+                    {/volist}
+                </select>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label required">次数包名称</label>
+            <div class="layui-input-block">
+                <input type="text" name="title" class="layui-input" lay-verify="required" lay-reqtext="请输入次数包名称" placeholder="如：MD5加密 1万次包" value="{$row.title|default=''}">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label required">价格(元)</label>
+            <div class="layui-input-block">
+                <input type="number" name="price" class="layui-input" lay-affix="number" lay-verify="required" placeholder="次数包售价" value="{$row.price|default='0.00'}">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label required">次数额度</label>
+            <div class="layui-input-block">
+                <input type="number" name="quota" class="layui-input" lay-affix="number" lay-verify="required" placeholder="购买后到账的调用次数" value="{$row.quota|default='0'}">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">有效期(天)</label>
+            <div class="layui-input-block">
+                <input type="number" name="days" class="layui-input" lay-affix="number" placeholder="0 表示永久有效" value="{$row.days|default='0'}">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">推荐位</label>
+            <div class="layui-input-block">
+                <input type="radio" name="is_hot" value="1" title="推荐" {if $row.is_hot==1}checked{/if}>
+                <input type="radio" name="is_hot" value="0" title="普通" {if $row.is_hot!=1}checked{/if}>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">排序</label>
+            <div class="layui-input-block">
+                <input type="number" name="sort" class="layui-input" lay-affix="number" placeholder="数字越小越靠前" value="{$row.sort|default='0'}">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+                <input type="radio" name="status" value="1" title="启用" {eq name='row.status' value='1'}checked{/eq}>
+                <input type="radio" name="status" value="0" title="禁用" {eq name='row.status' value='0'}checked{/eq}>
+            </div>
+        </div>
+
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label">备注</label>
+            <div class="layui-input-block">
+                <textarea name="remark" class="layui-textarea" placeholder="套餐说明">{$row.remark|default=''}</textarea>
+            </div>
+        </div>
+
+        <div class="hr-line"></div>
+        <div class="layui-form-item text-center">
+            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit>确认</button>
+            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置</button>
+        </div>
+
+    </form>
+</div>

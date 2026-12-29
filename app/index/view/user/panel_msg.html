@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>消息中心 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}</style>
+<style>
+.msg-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.msg-item{display:flex;align-items:flex-start;gap:12px;padding:14px 4px;border-bottom:1px dashed #f0f0f0;cursor:pointer}
+.msg-item:last-child{border-bottom:none}
+.msg-item:hover{background:#fafcff}
+.msg-dot{width:8px;height:8px;border-radius:50%;background:#ff5722;flex:none;margin-top:6px}
+.msg-item.read .msg-dot{background:#dcdfe6}
+.msg-main{flex:1;min-width:0}
+.msg-title{font-size:14px;color:#333;font-weight:600;line-height:1.5}
+.msg-item.read .msg-title{color:#999;font-weight:400}
+.msg-meta{font-size:12px;color:#999;margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.msg-sum{font-size:13px;color:#666;margin-top:6px;line-height:1.6}
+.msg-item.read .msg-sum{color:#aaa}
+.lv-tag{font-size:11px;line-height:1;padding:3px 6px;border-radius:3px;flex:none;vertical-align:1px}
+.lv-2{background:#fef0f0;color:#f56c6c}
+.alert-block{background:#fff7f0;border:1px solid #ffe0c2;border-radius:6px;padding:12px 16px;margin-bottom:16px}
+.alert-title{font-size:13px;font-weight:700;color:#e66a1c;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.alert-item{padding:6px 0;border-top:1px dashed #f4d5b8}
+.alert-item:first-of-type{border-top:none}
+.alert-txt{font-size:13px;color:#8a4b16;line-height:1.5}
+.alert-sum{font-size:12px;color:#b0783f;margin-top:3px;line-height:1.6}
+</style>
+</head>
+<body class="pear-container">
+<div class="layui-card">
+  <div class="layui-card-header msg-head">
+    <span>消息中心</span>
+    {if $unreadNoticeCount>0}<button type="button" class="pear-btn pear-btn-primary" id="btnReadAll" style="font-size:12px;padding:0 14px;height:30px;line-height:30px">全部已读</button>{/if}
+  </div>
+  <div class="layui-card-body" id="msgList">
+    {if count($noticeAlerts) > 0}
+    <div class="alert-block">
+      <div class="alert-title"><i class="layui-icon layui-icon-tips"></i> 系统通知</div>
+      {volist name="noticeAlerts" id="al"}
+      <div class="alert-item">
+        <div class="alert-txt"><span class="lv-tag lv-2">提醒</span> <b>{$al.title}</b></div>
+        <div class="alert-sum">{$al.text}</div>
+      </div>
+      {/volist}
+    </div>
+    {/if}
+    {if count($noticeList) > 0}
+    {volist name="noticeList" id="n"}
+    <div class="msg-item {if $n.is_read}read{/if}" data-id="{$n.id}">
+      <span class="msg-dot"></span>
+      <div class="msg-main">
+        <div class="msg-title">{if $n.level==2}<span class="lv-tag lv-2">重要</span> {/if}{$n.title}</div>
+        <div class="msg-meta"><span>{$n.date}</span></div>
+        <div class="msg-sum">{$n.summary}</div>
+      </div>
+    </div>
+    {/volist}
+    {else /}
+    <div style="text-align:center;color:#999;padding:50px 0">暂无公告</div>
+    {/if}
+  </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+<script>
+layui.use(['layer'], function () {
+    var layer = layui.layer;
+    function post(data, cb) {
+        var fd = new FormData();
+        Object.keys(data).forEach(function (k) { fd.append(k, data[k]); });
+        fetch('/user/api', {method: 'POST', body: fd})
+            .then(function (r) { return r.json(); })
+            .then(function (d) { cb(d); })
+            .catch(function () { layer.msg('网络异常，请重试', {icon: 2}); });
+    }
+    // 已读状态同步到父窗口侧栏红点
+    function syncUnread(count) {
+        try {
+            var doc = window.parent.document;
+            var badge = doc.querySelector('.unread-badge');
+            if (badge) {
+                if (count > 0) { badge.textContent = count; }
+                else { badge.parentNode.removeChild(badge); }
+            }
+        } catch (e) {}
+    }
+    document.querySelectorAll('.msg-item').forEach(function (item) {
+        item.addEventListener('click', function () {
+            var id = item.getAttribute('data-id');
+            var title = item.querySelector('.msg-title').textContent.trim();
+            var i = layer.load(2);
+            fetch('/user/notice?id=' + id)
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    layer.close(i);
+                    if (d.code !== 1) { layer.msg(d.msg || '加载失败', {icon: 2}); return; }
+                    layer.open({
+                        type: 1,
+                        title: title,
+                        area: [(window.innerWidth < 640 ? Math.floor(window.innerWidth * 0.92) : 600) + 'px', '70%'],
+                        content: '<div style="padding:18px 22px;max-height:460px;overflow:auto;line-height:1.8;color:#333;font-size:14px">' + d.data.content + '</div>',
+                        btn: ['已读并关闭'],
+                        yes: function (index) {
+                            layer.close(index);
+                            if (!item.classList.contains('read')) {
+                                item.classList.add('read');
+                                post({action: 'readNotice', id: id}, function (r) {
+                                    if (r.code === 1 && r.data) { syncUnread(r.data.unread); }
+                                });
+                            }
+                        }
+                    });
+                })
+                .catch(function () { layer.close(i); layer.msg('网络异常，请重试', {icon: 2}); });
+        });
+    });
+    var btnReadAll = document.getElementById('btnReadAll');
+    if (btnReadAll) {
+        btnReadAll.addEventListener('click', function () {
+            layer.confirm('确定将全部公告标记为已读？', {icon: 3, title: '提示'}, function (idx) {
+                layer.close(idx);
+                var i = layer.load(2);
+                post({action: 'readAllNotice'}, function (d) {
+                    layer.close(i);
+                    if (d.code === 1) {
+                        document.querySelectorAll('.msg-item').forEach(function (it) { it.classList.add('read'); });
+                        syncUnread(0);
+                        btnReadAll.parentNode.removeChild(btnReadAll);
+                        layer.msg('已全部标记为已读', {icon: 1});
+                    } else { layer.msg(d.msg, {icon: 2}); }
+                });
+            });
+        });
+    }
+});
+</script>
+</body>
+</html>

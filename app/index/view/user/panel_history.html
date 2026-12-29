@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>请求历史 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}
+@media (max-width: 640px){.layui-table-form{display:block;overflow-x:auto;white-space:nowrap}}
+.rate-bar{display:inline-block;width:56px;height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden;vertical-align:2px;margin-right:6px}
+.rate-fill{display:block;height:100%;background:#2d8cf0;border-radius:3px}
+</style>
+</head>
+<body class="pear-container">
+<div class="layui-card">
+  <div class="layui-card-header">请求历史</div>
+  <div class="layui-card-body">
+    <div class="layui-elem-quote" style="margin-bottom:14px">
+      按接口汇总你的历史调用记录（含在线测试与密钥调用）。完整请求明细见 <a href="/user/panel?p=api_log">API日志</a>。
+    </div>
+    <table class="layui-table layui-table-form">
+      <thead>
+        <tr><th>接口名称</th><th>接口标识</th><th>调用次数</th><th>成功率</th><th>最近调用</th><th style="width:120px">操作</th></tr>
+      </thead>
+      <tbody>
+        {if count($historyRows) > 0}
+        {volist name="historyRows" id="h"}
+        <tr>
+          <td><b>{$h.iface_title}</b></td>
+          <td style="color:#666">{$h.iface_name}</td>
+          <td>{$h.call_count}</td>
+          <td>
+            <span class="rate-bar"><span class="rate-fill" style="width:{$h.ok_rate}%"></span></span>
+            <span style="color:#666">{$h.ok_rate}%</span>
+          </td>
+          <td>{$h.last_text}</td>
+          <td style="white-space:nowrap">
+            <a class="pear-btn pear-btn-xs" style="padding:0 8px;" href="/user/panel?p=api_log">日志</a>
+            <a class="pear-btn pear-btn-xs pear-btn-primary" style="padding:0 8px;" href="/user/panel?p=debug">在线测试</a>
+          </td>
+        </tr>
+        {/volist}
+        {else /}
+        <tr><td colspan="6" style="text-align:center;color:#999;padding:40px 0">暂无调用记录，去 <a href="/user/panel?p=debug">在线测试</a> 或调用密钥接口后这里会生成历史</td></tr>
+        {/if}
+      </tbody>
+    </table>
+    <div style="margin-top:14px;color:#999;font-size:13px;">共 {$historyRows|count} 个接口</div>
+  </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+</body>
+</html>

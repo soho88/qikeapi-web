@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="keywords" content="{$interface.title},API接口,在线API,免费API">
+<meta name="description" content="{$interface.description}">
+<title>{$interface.title} - {$siteName}</title>
+<link rel="icon" href="{$siteIco}" type="image/x-icon">
+<script>if(localStorage.getItem('dk_theme')==='dark')document.documentElement.classList.add('dark');</script>
+<link rel="stylesheet" href="/static/front/css/front.css?v=20261108">
+<style>
+/* 顶部搜索框美化 */
+.nav-search{display:flex;align-items:center;margin:0 16px}
+.nav-search input{
+  width:210px;height:34px;border:1px solid #dcdfe6;border-radius:17px 0 0 17px;
+  padding:0 16px;font-size:13px;color:#606266;outline:none;background:#f5f7fa;
+  transition:border-color .2s,background .2s
+}
+.nav-search input:focus{border-color:#2d8cf0;background:#fff}
+.nav-search button{
+  height:34px;padding:0 16px;border:1px solid #2d8cf0;background:#2d8cf0;color:#fff;
+  border-radius:0 17px 17px 0;cursor:pointer;font-size:13px;transition:background .2s
+}
+.nav-search button:hover{background:#2468c0}
+@media(max-width:768px){
+  .nav-search{order:5;width:100%;margin:10px 0 0}
+  .nav-search input{flex:1;width:auto}
+}
+/* 浅色徽章 */
+.bdg{display:inline-block;height:20px;line-height:19px;padding:0 8px;font-size:14px;border-radius:2px;box-sizing:border-box}
+.bdg-green{color:#52c41a;background:#f6ffed;border:1px solid #b7eb8f}
+.bdg-blue{color:#1890ff;background:#e6f7ff;border:1px solid #91d5ff}
+.bdg-red{color:#f5222d;background:#fff1f0;border:1px solid #ffa39e}
+/* 文档头 */
+.doc-head{border-bottom:1px solid #eef0f4;padding-bottom:18px;margin-bottom:20px}
+.doc-head h1{font-size:30px;margin:0 0 8px;display:flex;align-items:center;gap:12px}
+.doc-head h1 .doc-icon{width:44px;height:44px;border-radius:12px;background:#7c3aed33;color:#7c3aed;font-size:18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.doc-head h1 .doc-icon img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.doc-head h1 .doc-title{display:inline-flex;align-items:baseline;line-height:1}
+.doc-head h1 .ver{font-size:13px;color:#909399;font-weight:400;margin-left:8px}
+.doc-meta{color:#909399;font-size:13px;margin-bottom:12px}
+.doc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.doc-actions .btn{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.doc-desc{color:#606266;font-size:15px;margin:0 0 14px}
+.doc-badges{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.doc-badges .stat{font-size:13px;color:#606266}
+/* Tab */
+.doc-tabs{display:flex;gap:0;border-bottom:2px solid #eef0f4;margin:16px 0 22px}
+.doc-tabs button{background:none;border:none;padding:10px 18px;font-size:15px;color:#606266;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px}
+.doc-tabs button.on{color:#2d8cf0;border-bottom-color:#2d8cf0;font-weight:600}
+.tab-panel{display:none}
+.tab-panel.on{display:block}
+/* 信息双栏 */
+.doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:768px){.doc-grid{grid-template-columns:1fr}}
+.panel .kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #f0f2f5;font-size:15px}
+.panel .kv:last-child{border-bottom:none}
+.panel .kv b{font-weight:600}
+.panel .kv .v{color:#606266;word-break:break-all}
+.panel .kv .v code{background:#f0f9eb;border:1px solid #67c23a;color:#67c23a;border-radius:4px;padding:2px 8px;font-size:13px}
+.green-box{display:inline-block;background:#f0f9eb;border:1px solid #67c23a;color:#67c23a;border-radius:4px;padding:2px 8px;font-weight:600;font-size:13px}
+/* 请求示例 */
+.req-url{display:flex;align-items:center;gap:8px;background:#f6f8fa;border:1px solid #e8ecf1;border-radius:6px;padding:10px 12px;margin-bottom:8px;flex-wrap:wrap}
+.req-url code{word-break:break-all;font-size:15px;flex:1;min-width:200px;white-space:pre-wrap}
+.req-hint{color:#909399;font-size:13px}
+/* 测试区 */
+.test-card{border:1px solid #e8ecf1;border-radius:8px;padding:20px;background:#fff;margin-bottom:16px;box-shadow: var(--shadow);}
+.test-card h3{font-size:17px;margin:0 0 4px}
+.resp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.resp-head h3{font-size:17px;margin:0}
+.test-card .sub{font-size:12px;color:#909399;margin-bottom:14px}
+.test-field{display:flex;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.test-field>label{width:70px;font-size:15px;color:#606266;flex-shrink:0}
+.test-input{flex:1;min-width:200px;height:36px;padding:0 12px;border:1px solid #dcdfe6;border-radius:6px;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;background:#fff;color:#303133;box-sizing:border-box}
+.test-input:focus{border-color:#2d8cf0;box-shadow:0 0 0 3px rgba(45,140,240,.12)}
+.test-input[readonly]{background:#f7f8fa;color:#606266}
+.method-pills{display:flex;gap:8px}
+.method-pills button{padding:6px 18px;border-radius:6px;border:1px solid #dcdfe6;background:#fff;font-size:13px;color:#606266;cursor:pointer}
+.method-pills button.on{background:#2d8cf0;border-color:#2d8cf0;color:#fff}
+.param-table{width:100%;border-collapse:collapse;margin-bottom:6px}
+.param-table th{background:#f7f8fa;font-size:14px;color:#909399;padding:8px 12px;text-align:left;border-bottom:1px solid #e8ecf1;font-weight:500}
+.param-table th:nth-child(2),.param-table td:nth-child(2){text-align:center}
+.param-table td{padding:6px 12px;border-bottom:1px solid #f0f2f5}
+.param-table input{border:1px solid #dcdfe6;border-radius:6px;height:32px;padding:0 10px;font-size:14px;outline:none;width:100%;box-sizing:border-box;background:#fff;color:#303133}
+.param-table input:focus{border-color:#2d8cf0}
+.param-table input[readonly]{background:#f7f8fa;color:#606266}
+.param-table .req-tag{font-size:13px;font-weight:600;white-space:nowrap}
+.param-table .req-tag.yes{color:#f56c6c}
+.param-table .req-tag.no{color:#909399}
+.param-table .del{cursor:pointer;color:#fff;background:#f56c6c;border:none;border-radius:4px;font-size:12px;padding:3px 12px;line-height:22px;white-space:nowrap;transition:background .2s}
+.param-table .del:hover{background:#e04040}
+.btn-line{background:none;border:1px solid #dcdfe6;color:#606266;border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer;margin-right:8px}
+.btn-line:hover{color:#2d8cf0;border-color:#2d8cf0}
+.resp-toolbar{text-align:right;margin-bottom:8px}
+#testResp{background:#0f1b2d;color:#d6e2f0;border-radius:8px;padding:14px;font-size:13px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;min-height:80px;margin-top:4px}
+#testResp.loading{opacity:.5}
+/* 表格 */
+table td,table th{padding:8px 10px;font-size:14px}
+/* 请求参数表格：浅灰格子边框 */
+.doc-table{width:100%;border-collapse:collapse;background:#fff}
+.doc-table th,.doc-table td{border:1px solid #e4e7ed;padding:8px 12px;text-align:left;font-size:15px}
+.doc-table th{background:#f7f8fa;font-weight:600;color:#303133}
+.doc-table .req-yes{color:#f56c6c;font-weight:600}
+.doc-table td code{font-size:13px}
+/* 返回参数折叠：父对象行可点击展开子参数 */
+#returnParamTable tr.rp-parent{cursor:pointer}
+#returnParamTable tr.rp-parent td{transition:background .15s}
+#returnParamTable tr.rp-parent:hover td{background:#f5f7fa}
+#returnParamTable .rp-arrow{display:inline-block;width:14px;margin-right:3px;color:#909399;font-size:12px;text-align:center;user-select:none}
+#returnParamTable tr.rp-child td{background:#fbfcfe}
+#returnParamTable tr.rp-child td:first-child{padding-left:36px}
+#returnParamTable tr.rp-child td:first-child code{color:#606266}
+/* 手机端：内容表格防溢出（请求参数/错误码等），表格占满容器宽度，单元格不换行，超宽时卡片内横向滚动 */
+@media (max-width: 640px){
+  /* 文档tab：窄屏一行排布，文字不折行 */
+  .doc-tabs button{padding:8px 10px;font-size:14px;white-space:nowrap}
+  .panel{overflow-x:auto}
+  .panel > table{width:100%;min-width:max-content}
+  .panel > table td,.panel > table th{white-space:nowrap}
+  .panel > table td code{white-space:nowrap}
+  /* 在线测试参数表：手机端表头与参数行 flex 排布，参数值输入框向右延伸占满 */
+  .param-table{display:block;width:100%}
+  .param-table thead{display:block;width:100%}
+  .param-table thead tr{display:flex;gap:6px;width:100%}
+  .param-table thead th{padding:6px 0}
+  .param-table thead th:first-child{flex:0 0 88px}
+  .param-table thead th:nth-child(2){flex:0 0 52px}
+  .param-table thead th:nth-child(3){flex:1}
+  .param-table thead th:last-child{display:none}
+  .param-table tbody{display:block;width:100%}
+  .param-table tbody tr{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #f0f2f5;width:100%}
+  .param-table tbody td{border:none;padding:0}
+  .param-table tbody td:first-child{flex:0 0 88px}
+  .param-table tbody td:nth-child(2){flex:0 0 52px}
+  .param-table tbody td:nth-child(3){flex:1;min-width:0}
+  .param-table tbody td:last-child{flex:0 0 56px;text-align:right}
+  .param-table tbody td:last-child:empty{display:none}
+  .param-table tbody td:first-child input{font-size:12px;padding:0 6px}
+  .param-table input{min-width:0}
+  
+}
+/* 暗黑模式：表格与卡片跟随主题（上述规则写死了浅色底，暗色下会露白） */
+html.dark .doc-table{background:var(--card)}
+html.dark .doc-table th{background:var(--card2);color:var(--txt);border-color:var(--line)}
+html.dark .doc-table td{background:var(--card);color:var(--txt);border-color:var(--line)}
+html.dark .doc-table td code{color:var(--txt)}
+html.dark .doc-table .req-yes{color:#ff8383}
+html.dark #returnParamTable tr.rp-parent:hover td{background:var(--card2)}
+html.dark #returnParamTable tr.rp-child td{background:var(--bg2)}
+html.dark #returnParamTable tr.rp-child td:first-child code{color:var(--muted)}
+html.dark #returnParamTable .rp-arrow{color:var(--muted)}
+html.dark .doc-desc,html.dark .doc-badges .stat,html.dark .req-hint{color:var(--muted)}
+html.dark .doc-meta,html.dark .doc-head h1 .ver{color:var(--muted)}
+html.dark .doc-tabs{border-bottom-color:var(--line)}
+html.dark .doc-tabs button{color:var(--muted)}
+html.dark .doc-tabs button.on{color:var(--primary);border-bottom-color:var(--primary)}
+html.dark .panel .kv{border-bottom-color:var(--line)}
+html.dark .panel .kv .v{color:var(--muted)}
+html.dark .panel .kv .v code,html.dark .green-box{background:rgba(103,194,58,.14);border-color:rgba(103,194,58,.45);color:#95de64}
+html.dark .req-url{background:var(--bg2);border-color:var(--line)}
+html.dark .test-card{background:var(--card);border-color:var(--line)}
+html.dark .test-card .sub{color:var(--muted)}
+html.dark .test-field>label{color:var(--muted)}
+html.dark .test-input{background:var(--bg2);border-color:var(--line);color:var(--txt)}
+html.dark .test-input[readonly]{background:var(--card2);color:var(--muted)}
+html.dark .method-pills button{background:var(--card2);border-color:var(--line);color:var(--muted)}
+html.dark .method-pills button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+html.dark .param-table th{background:var(--card2);color:var(--muted);border-bottom-color:var(--line)}
+html.dark .param-table td{border-bottom-color:var(--line)}
+html.dark .param-table tbody tr{border-bottom-color:var(--line)}
+html.dark .param-table input{background:var(--bg2);border-color:var(--line);color:var(--txt)}
+html.dark .param-table input[readonly]{background:var(--card2);color:var(--muted)}
+html.dark .param-table .req-tag.yes{color:#ff8383}
+html.dark .param-table .req-tag.no{color:var(--muted)}
+html.dark .btn-line{border-color:var(--line);color:var(--muted)}
+html.dark .bdg-green{background:rgba(82,196,26,.14);border-color:rgba(183,235,143,.35);color:#95de64}
+html.dark .bdg-red{background:rgba(245,34,45,.14);border-color:rgba(255,163,158,.35);color:#ff7875}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/"><img class="brand-logo" src="{$siteIco}" alt="{$logoTitle}">{$logoTitle}</a>
+    <div class="nav-links">
+      <a href="/">首页</a>
+      <a href="/ifaces">全部接口</a>
+      <a href="/articles">相关文章</a>
+      <a class="on" href="/doc/{$interface.name}">接口文档</a>
+    </div>
+    <form class="nav-search" action="/ifaces" method="get">
+      <input type="text" name="kw" placeholder="搜索API，如：二维码">
+      <button type="submit">搜索</button>
+    </form>
+    <div class="nav-right">
+      {if session('front_user')}
+      <a class="btn btn-ghost btn-sm" href="/user">用户中心</a>
+      <a class="btn btn-ghost btn-sm" href="/logout">退出</a>
+      {else /}
+      <a class="btn btn-primary btn-sm" href="/register">免费开始</a>
+      <a class="btn btn-ghost btn-sm" href="/login">登录</a>
+      {/if}
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题"><div class="knob"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></div></button>
+    <button class="nav-burger" id="navBurger" aria-label="菜单"><i></i><i></i><i></i></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="/">首页</a>
+  <a href="/ifaces">全部接口</a>
+  <a href="/articles">相关文章</a>
+  <a href="/doc/{$interface.name}" class="on">接口文档</a>
+  <form class="m-search" action="/ifaces" method="get">
+    <input type="text" name="kw" placeholder="搜索API，如：二维码">
+    <button type="submit">搜索</button>
+  </form>
+  <div class="m-actions">
+    {if session('front_user')}
+    <a class="btn btn-ghost" href="/user">用户中心</a>
+    <a class="btn btn-ghost" href="/logout">退出</a>
+    {else /}
+    <a class="btn btn-primary" href="/register">免费开始</a>
+    <a class="btn btn-ghost" href="/login">登录</a>
+    {/if}
+  </div>
+</div>
+
+<div class="wrap section">
+  <div class="doc-head">
+    <h1><span class="doc-icon">{if $interface.icon}<img src="{$interface.icon}" alt="{$interface.title}">{else /}{$interface.title_initial|default='-'}{/if}</span><span class="doc-title">{$interface.title}<span class="ver">v1.0</span></span></h1>
+    {if $updateTime}<div class="doc-meta">最后更新: {$updateTime}</div>{/if}
+    <div class="doc-actions">
+      <button class="btn btn-primary btn-sm" id="btnCopyUrl" data-url="{$interfaceUrl}"><i>⧉</i> 复制接口地址</button>
+      <button class="btn btn-ghost btn-sm" data-tab="test"><i>▶</i> 在线测试</button>
+    </div>
+    <p class="doc-desc">{if $interface.description}{$interface.description}{elseif $interface.remark}{$interface.remark}{else}暂无说明{/if}</p>
+    <div class="doc-badges">
+      {if $interface.charge_type==0}<span class="bdg bdg-green">免费</span>{else /}<span class="bdg bdg-red">按次扣费 ¥{$priceText}/次</span>{/if}
+      <span class="bdg bdg-green">调用次数: {$interface.call_count}</span>
+      <span class="bdg bdg-green">正常运行</span>
+      {if $interface.auth_required==1 || $interface.charge_type!=0 || $interface.need_certify==1}<span class="bdg bdg-blue">需API密钥</span>{else /}<span class="bdg bdg-green">免API秘钥</span>{/if}
+      {if $interface.need_certify==1}<span class="bdg bdg-blue">需实名</span>{else /}<span class="bdg bdg-green">免实名</span>{/if}
+    </div>
+  </div>
+
+  <div class="doc-tabs">
+    <button class="on" data-tab="api">API文档</button>
+    <button data-tab="test">在线测试</button>
+    <button data-tab="err">错误码</button>
+    <button data-tab="ex">示例代码</button>
+  </div>
+
+  <!-- API文档 -->
+  <div class="tab-panel on" id="tab-api">
+    <div class="doc-grid">
+      <div class="panel">
+        <h2>接口信息</h2>
+        <div class="kv"><span>接口地址</span><span class="v"><code>{$interfaceUrl}</code></span></div>
+        <div class="kv"><span>请求方式</span><span class="v"><code>{$interface.request_method|default='GET'}</code></span></div>
+        <div class="kv"><span>返回格式</span><span class="v"><code>json</code></span></div>
+        {if $interface.qps}<div class="kv"><span>QPS</span><span class="v"><b class="green-box">{$interface.qps}</b></span></div>{/if}
+      </div>
+      <div class="panel">
+        <h2>调用统计</h2>
+        <div class="kv"><span>今日调用</span><span class="v"><b>{$todayCount}</b></span></div>
+        <div class="kv"><span>总调用次数</span><span class="v"><b>{$interface.call_count}</b></span></div>
+        <div class="kv"><span>接口状态</span><span class="v"><span class="bdg bdg-green">正常运行</span></span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>请求示例</h2>
+      <div class="req-url">
+        <code id="reqUrlCode">{$requestExample}</code>
+        <button class="btn btn-primary btn-sm" id="btnCopyReq">复制请求地址</button>
+      </div>
+      <p class="req-hint">点击右侧按钮复制完整请求地址，参数值请替换为实际有效值{if $interface.auth_required==1 || $interface.charge_type!=0}（需携带 API 密钥，见示例代码）{/if}</p>
+    </div>
+
+    <div class="panel">
+      <h2>请求参数</h2>
+      {if count($params) > 0 || $interface.auth_required==1 || $interface.charge_type!=0}
+      <table class="doc-table">
+        <tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th></tr>
+        {if $interface.auth_required==1 || $interface.charge_type!=0}
+        <tr>
+          <td><code>api_key</code></td>
+          <td>string</td>
+          <td><span class="req-yes">是</span></td>
+          <td>你的API密钥，用户中心获取。<span class="req-yes">支持秘钥放入请求头中 `X-API-Key : 秘钥`</span></td>
+        </tr>
+        {/if}
+        {volist name="params" id="p"}
+        <tr>
+          <td><code>{$p.name}</code></td>
+          <td>{$p.type|default='string'}</td>
+          <td>{if $p.required==1}<span class="req-yes">是</span>{else /}否{/if}</td>
+          <td>{$p.desc|default=''}</td>
+        </tr>
+        {/volist}
+      </table>
+      {else /}
+      <div class="empty">该接口无需请求参数</div>
+      {/if}
+    </div>
+
+    <div class="panel">
+      <h2>返回参数</h2>
+      {if count($returnParams) > 0}
+      <table class="doc-table" id="returnParamTable">
+        <tr><th>参数名</th><th>类型</th><th>说明</th></tr>
+        {volist name="returnParams" id="p"}
+        <tr>
+          <td><code>{$p.name}</code></td>
+          <td>{$p.type|default='string'}</td>
+          <td>{$p.desc|default=''}</td>
+        </tr>
+        {/volist}
+      </table>
+      {else /}
+      <div class="empty">暂无返回参数说明</div>
+      {/if}
+    </div>
+
+    <div class="panel">
+      <h2>返回示例</h2>
+      <pre>{$responseExample}</pre>
+    </div>
+  </div>
+
+  <!-- 在线测试 -->
+  <div class="tab-panel" id="tab-test">
+    <div class="test-form">
+      <div class="test-card">
+        <h3>请求配置</h3>
+        <div class="sub">配置API请求参数</div>
+        <div class="test-field">
+          <label>请求方法</label>
+          <div class="method-pills" id="methodPills">
+            <button class="on" data-method="GET">GET</button>
+            <button data-method="POST">POST</button>
+          </div>
+        </div>
+        <div class="test-field">
+          <label>请求地址</label>
+          <input type="text" class="test-input" id="testUrl" value="{$interfaceUrl}">
+        </div>
+        <div class="sub" style="margin-top:-4px;margin-bottom:12px">请确保输入正确的请求地址和方法，这将影响API调用的结果</div>
+        {if $interface.auth_required==1 || $interface.charge_type!=0}
+        <div class="test-field">
+          <label>API密钥</label>
+          <input type="text" class="test-input" id="testKey" placeholder="输入你的 API 密钥（用户中心获取）">
+        </div>
+        {/if}
+        <table class="param-table" id="paramTable">
+          <thead>
+            <tr><th style="width:150px">参数名</th><th style="width:76px">是否必填</th><th>参数值</th><th style="width:76px"></th></tr>
+          </thead>
+          <tbody>
+            {volist name="params" id="p"}
+            <tr>
+              <td><input value="{$p.name}" readonly></td>
+              <td>{if $p.required==1}<span class="req-tag yes">是</span>{else}<span class="req-tag no">否</span>{/if}</td>
+              <td><input placeholder="{$p.desc|default=$p.name}的参数值"></td>
+              <td></td>
+            </tr>
+            {/volist}
+          </tbody>
+        </table>
+        <div style="margin-top:12px">
+          <button type="button" class="btn-line" id="btnAddParam">添加参数</button>
+          <button type="button" class="btn-line" id="btnReset">重置参数</button>
+        </div>
+        <div style="margin-top:14px">
+          <button type="button" class="btn btn-primary" id="btnSend">发送请求</button>
+        </div>
+      </div>
+      <div class="test-card">
+        <div class="resp-head">
+          <h3>响应结果</h3>
+          <button type="button" class="btn-line" id="btnCopyResp">复制</button>
+        </div>
+        <pre id="testResp">请发送请求查看响应结果</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- 错误码 -->
+  <div class="tab-panel" id="tab-err">
+    <div class="panel">
+      <h2>响应说明</h2>
+      <table>
+        <tr><th>code状态码</th><th>说明</th></tr>
+        <tr><td><code>{$succCode}</code></td><td>成功</td></tr>
+        <tr><td><code>201</code></td><td>参数错误</td></tr>
+        <tr><td><code>202</code></td><td>鉴权失败</td></tr>
+        <tr><td><code>203</code></td><td>次数或余额不足</td></tr>
+        <tr><td><code>204</code></td><td>接口不存在</td></tr>
+        <tr><td><code>205</code></td><td>接口停用</td></tr>
+        <tr><td><code>206</code></td><td>请求方式不允许</td></tr>
+        <tr><td><code>207</code></td><td>请求限流</td></tr>
+        <tr><td><code>208</code></td><td>IP 不在白名单</td></tr>
+        <tr><td><code>209</code></td><td>内部错误</td></tr>
+        <tr><td><code>210</code></td><td>需实名认证</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 示例代码 -->
+  <div class="tab-panel" id="tab-ex">
+    <div class="panel">
+      <h2>代码示例</h2>
+      <div class="tabs" id="codeTabs">
+        {volist name="codeExamples" id="example" key="k"}
+        <button class="{if $k==1}on{/if}" data-lang="{$key}">{$key}</button>
+        {/volist}
+      </div>
+      {volist name="codeExamples" id="example" key="k"}
+      <pre class="code-panel {if $k!=1}hidden{/if}" data-lang="{$key}" id="code-{$key}">{$example}</pre>
+      {/volist}
+    </div>
+  </div>
+</div>
+
+{include file="public/footer" /}
+<script>
+(function(){
+  var $ = function(s){return document.querySelector(s)};
+  // Tab 切换
+  document.querySelector('.doc-tabs').addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if(!btn) return;
+    var tab = btn.getAttribute('data-tab');
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tabs button'), function(b){ b.classList.toggle('on', b===btn); });
+    Array.prototype.forEach.call(document.querySelectorAll('.tab-panel'), function(p){ p.classList.toggle('on', p.id==='tab-'+tab); });
+    if(tab==='ex' && !window.__codeTabsBound){ bindCodeTabs(); }
+  });
+  // 头部"在线测试"按钮：触发对应 tab
+  document.querySelector('.doc-actions').addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if(!btn || !btn.getAttribute('data-tab')) return;
+    var tabBtn = null;
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tabs button'), function(b){
+      if(b.getAttribute('data-tab') === btn.getAttribute('data-tab')) tabBtn = b;
+    });
+    if(tabBtn) tabBtn.click();
+  });
+  function bindCodeTabs(){
+    window.__codeTabsBound = true;
+    var tabs = document.getElementById('codeTabs');
+    tabs.addEventListener('click', function(e){
+      var b = e.target.closest('button');
+      if(!b) return;
+      var lang = b.getAttribute('data-lang');
+      Array.prototype.forEach.call(tabs.querySelectorAll('button'), function(x){ x.classList.toggle('on', x===b); });
+      Array.prototype.forEach.call(document.querySelectorAll('.code-panel'), function(p){
+        p.classList.toggle('hidden', p.getAttribute('data-lang')!==lang);
+      });
+    });
+  }
+  // 复制（成功提示为居中美化弹窗）
+  function copyText(t){
+    function done(){ showCopyModal(t); }
+    function fail(){ showCopyModal(t, true); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      var settled = false;
+      function settle(fn){ if(!settled){ settled = true; fn(); } }
+      try {
+        navigator.clipboard.writeText(t).then(function(){ settle(done); }, function(){ settle(fail); }).catch(function(){ settle(fail); });
+      } catch(e){ settle(fail); }
+      // 兜底：剪贴板权限未及时响应时也展示弹窗
+      setTimeout(function(){ settle(done); }, 900);
+    } else {
+      var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch(e){ fail(); }
+      document.body.removeChild(ta);
+    }
+  }
+  function showCopyModal(text, failed){
+    if(!document.getElementById('copyPopAnim')){
+      var st=document.createElement('style'); st.id='copyPopAnim';
+      st.textContent='@keyframes copyPop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}';
+      document.head.appendChild(st);
+    }
+    var mask=document.createElement('div');
+    mask.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(15,21,48,.55);z-index:9999;display:flex;align-items:center;justify-content:center;';
+    mask.innerHTML='<div style="width:380px;max-width:90%;background:#fff;border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.22);overflow:hidden;animation:copyPop .25s ease">'
+      +'<div style="padding:22px 20px 14px;background:'+(failed?'#fef0f0':'#f5f7fa')+';border-bottom:1px solid #eceff3;text-align:center">'
+        +'<div style="width:46px;height:46px;margin:0 auto 10px;border-radius:50%;background:'+(failed?'#f56c6c':'#2d8cf0')+';display:flex;align-items:center;justify-content:center">'
+          +'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+            +(failed?'<path d="M18 6L6 18M6 6l12 12"></path>':'<polyline points="20 6 9 17 4 12"></polyline>')
+          +'</svg>'
+        +'</div>'
+        +'<div style="font-size:15px;font-weight:600;color:#1f2d3d">'+(failed?'复制失败':'复制成功')+'</div>'
+        +'<div style="font-size:12px;color:#909399;margin-top:4px">'+(failed?'请手动复制以下内容':'接口地址已复制到剪贴板')+'</div>'
+      +'</div>'
+      +'<div style="padding:16px 20px">'
+        +'<div style="background:#0f1530;color:#9fe8c0;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.6;word-break:break-all;max-height:120px;overflow:auto">'+text+'</div>'
+      +'</div>'
+      +'<div style="padding:0 20px 18px;text-align:center">'
+        +'<button style="width:100%;height:38px;border:none;border-radius:8px;background:'+(failed?'#f56c6c':'#2d8cf0')+';color:#fff;font-size:14px;cursor:pointer">知道了</button>'
+      +'</div>'
+    +'</div>';
+    document.body.appendChild(mask);
+    mask.querySelector('button').addEventListener('click', function(){ document.body.removeChild(mask); });
+    mask.addEventListener('click', function(e){ if(e.target===mask){ document.body.removeChild(mask); } });
+  }
+  document.getElementById('btnCopyUrl').addEventListener('click', function(){ copyText(this.getAttribute('data-url')); });
+  document.getElementById('btnCopyReq').addEventListener('click', function(){ copyText($('#reqUrlCode').innerText); });
+  // 在线测试
+  var ifaceName = '{$interface.name}';
+  function curMethod(){
+    var m = document.querySelector('#methodPills button.on');
+    return m ? m.getAttribute('data-method') : 'GET';
+  }
+  document.querySelector('#methodPills').addEventListener('click', function(e){
+    var b = e.target.closest('button');
+    if(!b) return;
+    Array.prototype.forEach.call(this.querySelectorAll('button'), function(x){ x.classList.toggle('on', x===b); });
+  });
+  function collectParams(){
+    var ps = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#paramTable tbody tr'), function(r){
+      var ins = r.querySelectorAll('input');
+      if(ins.length < 2) return;
+      var name = ins[0].value.trim();
+      var val = ins[1].value.trim();
+      if(name && val !== '') ps.push({name:name, value:val});
+    });
+    return ps;
+  }
+  $('#btnAddParam').addEventListener('click', function(){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td><input placeholder="参数名"></td><td><span class="req-tag no">否</span></td><td><input placeholder="参数值"></td><td><button type="button" class="del">删除</button></td>';
+    document.querySelector('#paramTable tbody').appendChild(tr);
+  });
+  document.querySelector('#paramTable').addEventListener('click', function(e){
+    var b = e.target.closest('.del');
+    if(!b) return;
+    var tbody = document.querySelector('#paramTable tbody');
+    if(tbody.rows.length > 1){ b.closest('tr').remove(); }
+  });
+  $('#btnSend').addEventListener('click', function(){
+    var key = $('#testKey') ? $('#testKey').value.trim() : '';
+    var url = $('#testUrl').value.trim();
+    if(!url){ alert('请填写请求地址'); return; }
+    var params = collectParams();
+    if(key) params.push({name:'api_key', value:key});
+    var method = curMethod();
+    var resp = $('#testResp');
+    resp.className = 'loading'; resp.innerText = '请求中…';
+    var opt = {method: method};
+    if(method === 'POST'){
+      var fd = new URLSearchParams();
+      params.forEach(function(p){ fd.append(p.name, p.value); });
+      opt.body = fd.toString();
+      opt.headers = {'Content-Type':'application/x-www-form-urlencoded'};
+    } else {
+      var sep = url.indexOf('?') > -1 ? '&' : '?';
+      if(params.length){
+        var qs = params.map(function(p){ return encodeURIComponent(p.name)+'='+encodeURIComponent(p.value); }).join('&');
+        url += sep + qs;
+      }
+    }
+    fetch(url, opt)
+      .then(function(r){
+        var ct = (r.headers.get('Content-Type') || '').toLowerCase();
+        if(ct.indexOf('image/') === 0){
+          return r.blob().then(function(b){
+            resp.className = '';
+            resp.innerHTML = '';
+            var img = document.createElement('img');
+            img.src = URL.createObjectURL(b);
+            img.alt = '响应图片';
+            img.style.maxWidth = '100%';
+            img.style.maxHeight = '480px';
+            img.style.border = '1px solid #ddd';
+            img.style.background = '#fff';
+            resp.appendChild(img);
+            var tip = document.createElement('div');
+            tip.style.marginTop = '8px';
+            tip.style.fontSize = '12px';
+            tip.style.color = '#888';
+            tip.textContent = '响应类型：' + (ct || 'image/png') + '，共 ' + b.size + ' 字节（图片响应已直接渲染）';
+            resp.appendChild(tip);
+            return null;
+          });
+        }
+        if(ct.indexOf('video/') === 0){
+          return r.blob().then(function(b){
+            resp.className = '';
+            resp.innerHTML = '';
+            var v = document.createElement('video');
+            v.src = URL.createObjectURL(b);
+            v.controls = true;
+            v.style.maxWidth = '100%';
+            v.style.maxHeight = '480px';
+            v.style.border = '1px solid #ddd';
+            v.style.background = '#000';
+            resp.appendChild(v);
+            var tip = document.createElement('div');
+            tip.style.marginTop = '8px';
+            tip.style.fontSize = '12px';
+            tip.style.color = '#888';
+            tip.textContent = '响应类型：' + ct + '，共 ' + b.size + ' 字节（视频响应已直接渲染）';
+            resp.appendChild(tip);
+            return null;
+          });
+        }
+        return r.text();
+      })
+      .then(function(t){
+        if(t === null) return;
+        resp.className = '';
+        try { resp.innerText = JSON.stringify(JSON.parse(t), null, 2); }
+        catch(e){ resp.innerText = t; }
+      })
+      .catch(function(err){ resp.className = ''; resp.innerText = '请求失败：' + err.message; });
+  });
+  $('#btnReset').addEventListener('click', function(){
+    Array.prototype.forEach.call(document.querySelectorAll('#paramTable tbody tr'), function(r){
+      var ins = r.querySelectorAll('input');
+      if(ins[1]) ins[1].value = '';
+    });
+    $('#testResp').innerText = '请发送请求查看响应结果';
+  });
+  $('#btnCopyResp').addEventListener('click', function(){ copyText($('#testResp').innerText); });
+  // 返回参数折叠：参数名含"."的归入父对象行，点击父行展开/收起
+  function bindReturnParams(){
+    var table = document.getElementById('returnParamTable');
+    if(!table) return;
+    var rows = Array.prototype.slice.call(table.querySelectorAll('tr'));
+    var groups = {};
+    var topMap = {};
+    rows.forEach(function(tr){
+      var nameEl = tr.querySelector('td code');
+      if(!nameEl) return;
+      var nm = nameEl.textContent.trim();
+      var dot = nm.indexOf('.');
+      if(dot > 0){
+        var parent = nm.slice(0, dot);
+        (groups[parent] = groups[parent] || []).push(tr);
+      } else if(nm !== ''){
+        topMap[nm] = tr;
+      }
+    });
+    Object.keys(groups).forEach(function(parent){
+      var parentTr = topMap[parent];
+      if(!parentTr) return;
+      var kids = groups[parent];
+      // 把子行移到父行之后
+      var anchor = parentTr.nextSibling;
+      kids.forEach(function(k){
+        k.style.display = 'none';
+        k.className = 'rp-child';
+        parentTr.parentNode.insertBefore(k, anchor);
+      });
+      // 父行加箭头
+      var firstTd = parentTr.querySelector('td');
+      var arrow = document.createElement('span');
+      arrow.className = 'rp-arrow';
+      arrow.textContent = '▸';
+      firstTd.insertBefore(arrow, firstTd.firstChild);
+      parentTr.className = 'rp-parent';
+      parentTr.addEventListener('click', function(){
+        var open = parentTr.classList.toggle('open');
+        arrow.textContent = open ? '▾' : '▸';
+        kids.forEach(function(k){ k.style.display = open ? '' : 'none'; });
+      });
+    });
+  }
+  bindReturnParams();
+  // 初始绑定代码tab
+  bindCodeTabs();
+})();
+</script>
+<script>
+document.getElementById('navBurger').addEventListener('click', function () {
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+</script>
+<script>
+(function(){
+  var t = document.getElementById('themeToggle');
+  if (!t) return;
+  t.addEventListener('click', function () {
+    var d = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('dk_theme', d ? 'dark' : 'light');
+  });
+})();
+</script>
+</body>
+</html>

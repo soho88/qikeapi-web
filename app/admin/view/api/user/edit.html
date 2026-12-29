@@ -1,0 +1,87 @@
+<div class="layuimini-container">
+    <form id="app-form" class="layui-form layuimini-form">
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">账号</label>
+            <div class="layui-input-block">
+                <input type="text" class="layui-input" value="{$row.username|default=''}" readonly>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">上级用户账号</label>
+            <div class="layui-input-block">
+                <input type="text" name="inviter_username" class="layui-input" placeholder="邀请该用户注册的上级账号，留空表示无上级" value="{$inviterName|default=''}">
+                <tip>按上级用户账号名关联邀请关系；修改后该用户后续充值返佣归属随之变更，留空则解除绑定</tip>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">API密钥</label>
+            <div class="layui-input-block">
+                <input type="text" class="layui-input" value="{$row.api_key|default='-'}" readonly>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">最后登录IP</label>
+            <div class="layui-input-block">
+                <input type="text" class="layui-input" value="{$row.login_ip|default='-'}" readonly>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">邮箱</label>
+            <div class="layui-input-block">
+                <input type="text" name="email" class="layui-input" placeholder="请输入邮箱" value="{$row.email|default=''}">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">手机号</label>
+            <div class="layui-input-block">
+                <input type="text" name="mobile" class="layui-input" placeholder="请输入手机号" value="{$row.mobile|default=''}">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">实名状态</label>
+            <div class="layui-input-block">
+                <select name="certify_status">
+                    <option value="0" {eq name='row.certify_status' value='0'}selected{/eq}>未认证</option>
+                    <option value="1" {eq name='row.certify_status' value='1'}selected{/eq}>认证中</option>
+                    <option value="2" {eq name='row.certify_status' value='2'}selected{/eq}>已认证</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">真实姓名</label>
+            <div class="layui-input-block">
+                <input type="text" name="real_name" class="layui-input" placeholder="真实姓名" value="{$row.real_name|default=''}">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">身份证号</label>
+            <div class="layui-input-block">
+                <input type="text" name="id_card" class="layui-input" placeholder="身份证号" value="{$row.id_card|default=''}">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+                <input type="radio" name="status" value="1" title="启用" {eq name='row.status' value='1'}checked{/eq}>
+                <input type="radio" name="status" value="0" title="禁用" {eq name='row.status' value='0'}checked{/eq}>
+            </div>
+        </div>
+
+        <div class="hr-line"></div>
+        <div class="layui-form-item text-center">
+            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit>确认</button>
+            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置</button>
+        </div>
+
+    </form>
+</div>

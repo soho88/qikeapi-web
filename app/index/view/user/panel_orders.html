@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>我的订单 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}
+@media (max-width: 640px){.layui-table-form{display:block;overflow-x:auto;white-space:nowrap}}
+.od-filter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.od-filter .layui-input{width:220px;display:inline-block}
+.od-filter select.layui-input{width:130px;height:38px}
+.od-badge{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px;line-height:18px}
+.od-st0{background:#fff3e0;color:#e6a23c}.od-st1{background:#e8f7e9;color:#52c41a}.od-st2{background:#f0f0f0;color:#999}
+.od-money{color:#f56c6c;font-weight:600}
+.od-trade{color:#999;font-size:12px}
+</style>
+</head>
+<body class="pear-container">
+<div class="layui-card">
+  <div class="layui-card-header">我的订单</div>
+  <div class="layui-card-body">
+    <div class="layui-elem-quote" style="margin-bottom:14px">
+      通过支付宝 / 微信支付充值余额或购买次数包的订单记录。
+    </div>
+
+    <form class="od-filter" method="get" action="/user/panel">
+      <input type="hidden" name="p" value="orders">
+      <input type="text" class="layui-input" name="kw" placeholder="订单号 / 商品名称" value="{$orderKw}">
+      <select class="layui-input" name="st">
+        <option value="-1" {if $orderSt==-1}selected{/if}>全部状态</option>
+        {volist name="orderStMap" id="stName" key="stKey"}
+        <option value="{$stKey-1}" {if $orderSt==($stKey-1)}selected{/if}>{$stName}</option>
+        {/volist}
+      </select>
+      <button type="submit" class="pear-btn pear-btn-primary">查询</button>
+      <a class="pear-btn" href="/user/panel?p=orders">重置</a>
+    </form>
+
+    <table class="layui-table layui-table-form">
+      <thead>
+        <tr><th>订单号</th><th>商品</th><th>类型</th><th>金额</th><th>支付方式</th><th>状态</th><th>支付流水号</th><th>支付时间</th><th>下单时间</th></tr>
+      </thead>
+      <tbody>
+        {if count($orderRows) > 0}
+        {volist name="orderRows" id="o"}
+        <tr>
+          <td style="font-size:12px;color:#666">{$o.order_no}</td>
+          <td><b>{$o.title}</b></td>
+          <td>{$o.type_text}</td>
+          <td><span class="od-money">¥{$o.amount_text}</span></td>
+          <td>{$o.pay_text}</td>
+          <td><span class="od-badge od-st{$o.pay_status}">{$o.status_text}</span></td>
+          <td class="od-trade">{$o.trade_text}</td>
+          <td style="color:#666">{$o.pay_time_text}</td>
+          <td style="color:#666">{$o.create_text}</td>
+        </tr>
+        {/volist}
+        {else /}
+        <tr><td colspan="9" style="text-align:center;color:#999;padding:40px 0">暂无数据</td></tr>
+        {/if}
+      </tbody>
+    </table>
+    <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <span style="color:#999;font-size:13px;">共 {$orderRows|count} 条订单</span>
+      <div>{$orderPage|raw}</div>
+    </div>
+  </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+</body>
+</html>

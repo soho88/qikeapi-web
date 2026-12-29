@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>收银台 - {$siteName}</title>
+<link rel="icon" href="{$siteIco}" type="image/x-icon">
+<link rel="stylesheet" href="/static/front/css/front.css">
+<script src="/static/front/js/qrcode.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="pay-box">
+    <h1 style="text-align:center;font-size:20px;margin-bottom:6px">订单收银台</h1>
+    <p class="muted" style="text-align:center;font-size:13px;margin-bottom:6px">订单号：{$order.order_no}</p>
+    <p style="text-align:center;font-size:12px;color:var(--muted)">订单类型：{if $order.order_type=='recharge'}余额充值{else /}次数包购买{/if}</p>
+    <div class="pay-amount">
+      <span>应付金额</span>
+      <div><b>¥{$order.amount_text}</b></div>
+      <span>{$order.title}{if $order.quota>0} · {$order.quota} 次{/if}</span>
+    </div>
+
+    {if $order.pay_status != 0}
+      <div class="empty">该订单已支付或已关闭</div>
+    {else /}
+      {if $order.pay_type=='alipay' || $order.pay_type=='wechat'}
+      <div style="text-align:center;padding:20px 0">
+        {if $order.pay_type=='alipay'}
+          {if $alipayEnabled}
+          <a class="btn btn-primary" style="padding:10px 34px;font-size:16px" href="/pay/alipay?order_no={$order.order_no}">立即使用支付宝支付</a>
+          <p class="muted" style="margin-top:12px">点击后将跳转到支付宝官方收银台完成付款，支付成功后自动到账</p>
+          <button class="btn btn-ghost" id="aliPayBtn" style="padding:9px 26px;font-size:14px;margin-top:10px">支付宝扫码支付（当面付）</button>
+          {else /}
+          <p class="muted">支付宝支付未开启，请联系管理员</p>
+          {/if}
+        {else /}
+          {if $wechatEnabled}
+          <button class="btn btn-primary" id="wxPayBtn" style="padding:10px 34px;font-size:16px">微信扫码支付</button>
+          <p class="muted" style="margin-top:12px">点击后将展示二维码，请使用微信扫码完成支付</p>
+          {else /}
+          <p class="muted">微信支付未开启，可先用支付宝完成支付</p>
+          <a class="btn btn-primary" style="margin-top:12px;display:inline-block" href="/pay/alipay?order_no={$order.order_no}">改用支付宝支付</a>
+          {/if}
+        {/if}
+      </div>
+      {else /}
+      <div class="pay-methods">
+        <div class="pay-method" style="background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:14px">
+          <div>
+            <b>手动转账</b>
+            <p class="muted" style="margin-top:4px;font-size:13px">请转账后联系管理员，在后台「订单管理」中确认到账</p>
+          </div>
+          <span class="tag" style="margin-top:8px;display:inline-block">待确认</span>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:14px">
+        <a class="btn btn-ghost btn-sm" href="/user/panel?p=view">返回用户中心</a>
+      </div>
+      {/if}
+    {/if}
+  </div>
+</div>
+
+<div id="wxPayModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:12px;padding:24px;text-align:center;width:300px">
+    <h3 style="margin:0 0 6px;font-size:16px">微信扫码支付</h3>
+    <p class="muted" style="font-size:12px;margin-bottom:12px">订单号：{$order.order_no}</p>
+    <div id="wxQrBox" style="width:220px;height:220px;margin:0 auto 12px"></div>
+    <p class="muted" style="font-size:12px">请使用微信扫描二维码完成支付，支付成功后自动跳转</p>
+    <a href="javascript:;" id="wxPayClose" class="btn btn-ghost btn-sm" style="margin-top:12px">关闭</a>
+  </div>
+</div>
+
+<div id="aliPayModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:12px;padding:24px;text-align:center;width:300px">
+    <h3 style="margin:0 0 6px;font-size:16px">支付宝扫码支付</h3>
+    <p class="muted" style="font-size:12px;margin-bottom:12px">订单号：{$order.order_no}</p>
+    <div id="aliQrBox" style="width:220px;height:220px;margin:0 auto 12px"></div>
+    <p class="muted" style="font-size:12px">请使用支付宝扫一扫完成付款，支付成功后自动跳转</p>
+    <a href="javascript:;" id="aliPayClose" class="btn btn-ghost btn-sm" style="margin-top:12px">关闭</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  var aliBtn = document.getElementById('aliPayBtn');
+  var aliClose = document.getElementById('aliPayClose');
+  if(!aliBtn || !aliClose){ return; }
+  var aliOrderNo = '{$order.order_no}';
+  var aliPoll = null;
+  aliBtn.addEventListener('click', function(){
+    fetch('/pay/alipayQr?order_no=' + encodeURIComponent(aliOrderNo)).then(function(r){return r.json()}).then(function(d){
+      if(d.code !== 1){ alert(d.msg || '生成二维码失败'); return; }
+      var box = document.getElementById('aliQrBox');
+      box.innerHTML = '';
+      new QRCode(box, {text: d.qr_code, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M});
+      document.getElementById('aliPayModal').style.display = 'flex';
+      if(aliPoll){ clearInterval(aliPoll); }
+      aliPoll = setInterval(function(){
+        fetch('/pay/status?order_no=' + encodeURIComponent(aliOrderNo)).then(function(r){return r.json()}).then(function(res){
+          if(res.code === 1 && res.pay_status === 1){
+            clearInterval(aliPoll); aliPoll = null;
+            location.href = '/pay/return?out_trade_no=' + encodeURIComponent(aliOrderNo);
+          }
+        });
+      }, 3000);
+    }).catch(function(){
+      alert('网络异常，请稍后重试');
+    });
+  });
+  aliClose.addEventListener('click', function(){
+    if(aliPoll){ clearInterval(aliPoll); aliPoll = null; }
+    document.getElementById('aliPayModal').style.display = 'none';
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var wxPoll = null;
+  var wxOrderNo = '{$order.order_no}';
+  var wxBtn = document.getElementById('wxPayBtn');
+  var wxClose = document.getElementById('wxPayClose');
+  if(!wxBtn || !wxClose){ return; }
+  wxBtn.addEventListener('click', function(){
+    fetch('/pay/wechat?order_no=' + encodeURIComponent(wxOrderNo)).then(function(r){return r.json()}).then(function(d){
+      if(d.code !== 1){ alert(d.msg); return; }
+      // 手机端 H5 支付：直接跳转微信收银台
+      if(d.h5_url){
+        location.href = d.h5_url;
+        return;
+      }
+      var box = document.getElementById('wxQrBox');
+      box.innerHTML = '';
+      new QRCode(box, {text: d.code_url, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M});
+      document.getElementById('wxPayModal').style.display = 'flex';
+      if(wxPoll){ clearInterval(wxPoll); }
+      wxPoll = setInterval(function(){
+        fetch('/pay/status?order_no=' + encodeURIComponent(wxOrderNo)).then(function(r){return r.json()}).then(function(d){
+          if(d.code === 1 && d.pay_status === 1){
+            clearInterval(wxPoll); wxPoll = null;
+            location.href = '/pay/return?out_trade_no=' + encodeURIComponent(wxOrderNo);
+          }
+        });
+      }, 3000);
+    });
+  });
+  wxClose.addEventListener('click', function(){
+    if(wxPoll){ clearInterval(wxPoll); wxPoll = null; }
+    document.getElementById('wxPayModal').style.display = 'none';
+  });
+})();
+</script>
+<footer class="footer">  2026 {$siteName} · 开发者服务平台</footer>
+</body>
+</html>

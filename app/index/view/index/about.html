@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>关于我们 - {$siteName}</title>
+<link rel="icon" href="{$siteIco}" type="image/x-icon">
+<script>if(localStorage.getItem('dk_theme')==='dark')document.documentElement.classList.add('dark');</script>
+<link rel="stylesheet" href="/static/front/css/front.css?v=20261108">
+<style>
+/* 顶部搜索框（与全站一致） */
+.nav-search{display:flex;align-items:center;margin:0 16px}
+.nav-search input{width:210px;height:34px;border:1px solid #dcdfe6;border-radius:17px 0 0 17px;padding:0 16px;font-size:13px;color:#606266;outline:none;background:#f5f7fa;transition:border-color .2s,background .2s}
+.nav-search input:focus{border-color:#2d8cf0;background:#fff}
+.nav-search button{height:34px;padding:0 16px;border:1px solid #2d8cf0;background:#2d8cf0;color:#fff;border-radius:0 17px 17px 0;cursor:pointer;font-size:13px;transition:background .2s}
+.nav-search button:hover{background:#2468c0}
+.agree-wrap{width:min(1180px,92%);margin:44px auto 70px}
+.agree-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:36px 20px;box-shadow:0 4px 24px rgba(0,0,0,.05)}
+.agree-inner{max-width:860px;margin:0 auto}
+.agree-card h1{font-size:24px;margin:0 0 8px;text-align:center;color:var(--txt)}
+.agree-update{text-align:center;font-size:13px;color:var(--muted);margin-bottom:26px}
+.agree-card h2{font-size:17px;margin:22px 0 10px;color:var(--txt)}
+.agree-card p,.agree-card li{font-size:14px;line-height:1.9;color:var(--muted)}
+.agree-card ul{padding-left:20px;margin:6px 0}
+.agree-card li{margin:4px 0}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/"><img class="brand-logo" src="{$siteIco}" alt="{$logoTitle}">{$logoTitle}</a>
+    <div class="nav-links">
+      <a href="/">首页</a>
+      <a href="/ifaces">全部接口</a>
+      <a href="/articles">相关文章</a>
+    </div>
+    <form class="nav-search" action="/ifaces" method="get">
+      <input type="text" name="kw" placeholder="搜索API，如：网络检测">
+      <button type="submit">搜索</button>
+    </form>
+    <div class="nav-right">
+      {if session('front_user')}
+      <a class="btn btn-ghost btn-sm" href="/user">用户中心</a>
+      <a class="btn btn-ghost btn-sm" href="/logout">退出</a>
+      {else /}
+      <a class="btn btn-primary btn-sm" href="/register">免费开始</a>
+      <a class="btn btn-ghost btn-sm" href="/login">登录</a>
+      {/if}
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题"><div class="knob"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></div></button>
+    <button class="nav-burger" id="navBurger" aria-label="菜单"><i></i><i></i><i></i></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="/">首页</a>
+  <a href="/ifaces">全部接口</a>
+  <a href="/articles">相关文章</a>
+  <div class="m-actions">
+    {if session('front_user')}
+    <a class="btn btn-ghost" href="/user">用户中心</a>
+    <a class="btn btn-ghost" href="/logout">退出</a>
+    {else /}
+    <a class="btn btn-primary" href="/register">免费开始</a>
+    <a class="btn btn-ghost" href="/login">登录</a>
+    {/if}
+  </div>
+</div>
+<div class="agree-wrap">
+  <div class="agree-card">
+    <div class="agree-inner">
+    <h1 style="text-align: center;">关于我们</h1>
+    <p style="text-align: center;">最后更新：2026-11-06</p>
+    <h2 style="text-align: start;">一、平台简介</h2>
+    <p style="text-align: start;"><span style="font-size: 16px;">{$siteName} - 在线API聚合开发者服务平台 是一个开放 API
+    		接口聚合服务平台，致力于为开发者提供稳定、易用、丰富的在线接口调用能力。平台汇集网络检测、实用工具、内容数据等各类接口，覆盖开发调试、业务接入、学习测试等多种场景，帮助开发者降低对接成本、快速完成功能落地。</span>
+    </p>
+    <h2 style="text-align: start;">二、我们提供什么</h2>
+    <ul>
+    	<li style="text-align: start;"><span style="font-size: 16px;"><strong>接口聚合</strong></span><span
+    			style="font-size: 16px;">：涵盖网络工具、内容数据、实用查询等多类别接口，统一入口、统一鉴权、统一计费。</span></li>
+    	<li style="text-align: start;"><span style="font-size: 16px;"><strong>在线调试</strong></span><span
+    			style="font-size: 16px;">：每个接口均提供文档页在线测试，无需写代码即可直观查看请求参数与返回结果，支持 JSON / 图片等响应类型直接渲染。</span></li>
+    	<li style="text-align: start;"><span style="font-size: 16px;"><strong>密钥管理</strong></span><span
+    			style="font-size: 16px;">：注册即可获得专属 API 密钥，支持按接口设置 IP 白名单、实名认证要求，调用安全可控。</span></li>
+    	<li style="text-align: start;"><span style="font-size: 16px;"><strong>次数包</strong></span><span
+    			style="font-size: 16px;">：免费与付费接口并存，付费接口按次扣费、充值灵活，用量透明可查。</span></li>
+    	<li style="text-align: start;"><span style="font-size: 16px;"><strong>调用统计</strong></span><span
+    			style="font-size: 16px;">：用户中心提供完整的调用记录、余额流水与接口收藏，方便复盘与运维。</span></li>
+    </ul>
+    <h2 style="text-align: start;">三、我们的优势</h2>
+    <ul>
+    	<li style="text-align: start;"><span style="font-size: 16px;">接口响应统一 JSON 结构（code / msg / data），接入简单、错误码含义清晰。</span>
+    	</li>
+    	<li style="text-align: start;"><span style="font-size: 16px;">接口级 QPS 限流与频控，保障服务稳定性；异常自动退款，计费公平透明。</span></li>
+    	<li style="text-align: start;"><span style="font-size: 16px;">持续收录新接口、优化文档，紧跟开发者的真实需求。</span></li>
+    </ul>
+    <h2 style="text-align: start;">四、联系我们</h2>
+    <p style="text-align: start;"><span style="font-size: 16px;">您在使用过程中遇到任何问题，欢迎通过以下方式与我们联系：</span></p>
+    <ul>
+    	<li style="text-align: start;"><span style="color: rgb(29, 57, 196); font-size: 16px;">QQ：1665555255</span></li>
+    	<li style="text-align: start;"><span style="color: rgb(29, 57, 196); font-size: 16px;">Email：1665555255@qq.com</span>
+    	</li>
+    </ul>
+    <h2 style="text-align: start;">五、更新说明</h2>
+    <p style="text-align: start;"><span
+    		style="font-size: 16px;">本页面内容将随平台发展不定期更新。平台各项功能与规则以实际页面展示为准，如有重大调整我们会通过公告及时告知。</span></p>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('navBurger').addEventListener('click', function () {
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+(function(){
+  var t = document.getElementById('themeToggle');
+  if (!t) return;
+  t.addEventListener('click', function () {
+    var d = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('dk_theme', d ? 'dark' : 'light');
+  });
+})();
+</script>
+</body>
+</html>

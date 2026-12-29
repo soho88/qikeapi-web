@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>次数包购买 - {$siteName}</title>
+<link rel="stylesheet" href="/static/qike/component/pear/css/pear.css">
+<link rel="stylesheet" href="/static/qike/admin/css/loader.css">
+<link rel="stylesheet" href="/static/qike/admin/css/admin.css">
+<link rel="stylesheet" href="/static/qike/iconfont/iconfont.css">
+<style id="pear-admin-color">.pear-btn-primary {background-color:#2d8cf0!important}.layui-elem-quote{border-left: 5px solid #2d8cf0}
+.pkg-card{border:1px solid #eef0f4;border-radius:10px;padding:16px 18px;margin-bottom:14px;background:#fff;transition:border-color .2s}
+.pkg-card:hover{border-color:#2d8cf0}
+.pkg-card .pc-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.pkg-card .pc-top h3{font-size:17px;font-weight:bold;color:#1f2329;margin:0}
+.pkg-card .pc-cate{font-size:12px;color:#8a919f;background:#f4f6f9;padding:2px 10px;border-radius:10px}
+.pkg-card .pc-desc{font-size:13px;color:#606a7c;margin-bottom:12px;line-height:1.6}
+.pkg-row{display:flex;flex-wrap:wrap;gap:10px}
+.pkg-box{border:1px solid #e8ebf1;border-radius:8px;padding:10px 14px;min-width:180px;flex:1;background:#fafbfd}
+.pkg-box .pb-name{font-size:16px;font-weight:bold;color:#1f2329}
+.pkg-box .pb-price{font-size:22px;color:#f5222d;font-weight:bold;margin:4px 0}
+.pkg-box .pb-price small{font-size:16px;color:#4e5969;font-weight:bold}
+.pkg-box .pb-valid{font-size:12px;color:#8a919f;margin-bottom:8px}
+</style>
+</head>
+<body class="pear-container">
+<div class="layui-card">
+  <div class="layui-card-header">次数包购买</div>
+  <div class="layui-card-body">
+    <div class="layui-elem-quote" style="font-size:13px;color:#606266">次数包按接口单独购买，调用时先扣次数包、后扣余额，购买后立即到账。以下为当前所有已开放次数包的接口。</div>
+    <form class="layui-form toolbar" method="get" action="/user/panel">
+        <input type="hidden" name="p" value="packages">
+        <div class="layui-form-item">
+            <label class="layui-form-label w-auto">搜索接口：</label>
+            <div class="layui-input-inline">
+                <input type="text" name="kw" class="layui-input" placeholder="输入接口名称或说明" value="{$kw|default=''}">
+            </div>
+            <button class="pear-btn icon-btn" lay-submit><i class="layui-icon layui-icon-search"></i> 搜索</button>
+        </div>
+    </form>
+    {empty name="packageIfaces"}
+    <div style="padding:40px 0;text-align:center;color:#999">暂无可购买的次数包</div>
+    {else /}
+    {volist name="packageIfaces" id="it"}
+    <div class="pkg-card" data-iface-id="{$it.id}">
+      <div class="pc-top">
+        <h3>{$it.title}</h3>
+        <span class="pc-cate">{$it.cate_title|default='-'}</span>
+        <span style="font-size:12px;color:#b0b7c3">{$it.call_count|default=0} 调用</span>
+      </div>
+      <div class="pc-desc">{$it.remark|default=''}</div>
+      <div class="pkg-row">
+        {volist name="it.packages" id="pkg"}
+        <div class="pkg-box">
+          <div class="pb-name">{$pkg.title}{if $pkg.is_hot==1} <span class="layui-badge layui-bg-red">推荐</span>{/if}</div>
+          <div class="pb-price">¥{$pkg.price|number_format=2} <small>/ {$pkg.quota} 次</small></div>
+          <div class="pb-valid">{if $pkg.days>0}{$pkg.days} 天内有效{else /}永久有效{/if}</div>
+          <button class="pear-btn pear-btn-primary pear-btn-sm btn-pkg-buy" style="width:100%;text-align:center" data-id="{$pkg.id}" data-title="{$pkg.title}" data-price="{$pkg.price}" data-quota="{$pkg.quota}" data-days="{$pkg.days}" data-iface="{$it.id}">立即购买</button>
+        </div>
+        {/volist}
+      </div>
+    </div>
+    {/volist}
+    {/empty}
+  </div>
+</div>
+<script src="/static/qike/component/layui/layui.js"></script>
+<script>
+(function(){
+    // 续费定位：URL 带 iface 参数时只显示目标接口并滚动定位
+    var curIface = {$curPkgIface|default=0};
+    if(curIface > 0){
+        var targetCard = null;
+        Array.prototype.forEach.call(document.querySelectorAll('.pkg-card'), function(c){
+            if(parseInt(c.getAttribute('data-iface-id')) === curIface){ targetCard = c; c.style.display = ''; }
+            else { c.style.display = 'none'; }
+        });
+        if(targetCard){
+            targetCard.style.border = '2px solid #2d8cf0';
+            var q = document.querySelector('.layui-elem-quote');
+            if(q){ q.innerHTML = '正在为 <b style="color:#2d8cf0">' + targetCard.querySelector('.pc-top h3').textContent.trim() + '</b> 续费，选择下方次数包完成购买'; }
+            setTimeout(function(){ targetCard.scrollIntoView({behavior:'smooth', block:'center'}); }, 200);
+        }
+    }
+    var layer = layui.layer;
+    Array.prototype.forEach.call(document.querySelectorAll('.btn-pkg-buy'), function(btn){
+        btn.addEventListener('click', function(){
+            var payHtml = '';
+            {if $payAlipayOn}payHtml += '<div class="pw on" data-pay="alipay" style="flex:1;padding:12px;border:1px solid #2d8cf0;border-radius:8px;text-align:center;color:#2d8cf0;background:#ecf5ff;cursor:pointer">支付宝</div>';{/if}
+            {if $payWechatOn}payHtml += '<div class="pw" data-pay="wechat" style="flex:1;padding:12px;border:1px solid #e6e6e6;border-radius:8px;text-align:center;color:#666;cursor:pointer">微信支付</div>';{/if}
+            payHtml += '<div class="pw" data-pay="balance" style="flex:1;padding:12px;border:1px solid #e6e6e6;border-radius:8px;text-align:center;color:#666;cursor:pointer">账户余额</div>';
+            layer.open({
+                type: 1,
+                title: '确认购买',
+                area: ['400px', 'auto'],
+                content: '<div style="padding:18px 24px 8px;">' +
+                    '<p style="font-size:16px;color:#1f2329;font-weight:bold;margin-bottom:16px">' + btn.getAttribute('data-title') + '</p>' +
+                    '<p style="font-size:24px;color:#f5222d;font-weight:bold;margin-bottom:4px">¥' + parseFloat(btn.getAttribute('data-price')).toFixed(2) + ' <small style="font-size:17px;color:#4e5969;font-weight:bold">/ ' + btn.getAttribute('data-quota') + ' 次</small></p>' +
+                    '<p style="font-size:13px;color:#8a919f;margin-bottom:16px">' + (parseInt(btn.getAttribute('data-days')) > 0 ? btn.getAttribute('data-days') + ' 天内有效' : '永久有效') + ' · 购买后立即到账</p>' +
+                    '<div style="font-size:13px;color:#999;margin-bottom:8px">选择支付方式</div>' +
+                    '<div style="display:flex;gap:10px">' + payHtml + '</div>' +
+                    '</div>',
+                btn: ['确认支付', '取消'],
+                success: function(layero){
+                    var pws = layero[0].querySelectorAll('.pw');
+                    Array.prototype.forEach.call(pws, function(pw){
+                        pw.addEventListener('click', function(){
+                            Array.prototype.forEach.call(pws, function(x){
+                                x.style.border='1px solid #e6e6e6'; x.style.color='#666'; x.style.background='#fff';
+                                x.classList.remove('on');
+                            });
+                            pw.style.border='1px solid #2d8cf0'; pw.style.color='#2d8cf0'; pw.style.background='#ecf5ff';
+                            pw.classList.add('on');
+                        });
+                    });
+                },
+                yes: function(index, layero){
+                    var pay = layero[0].querySelector('.pw.on').getAttribute('data-pay');
+                    layer.close(index);
+                    var fd = new FormData();
+                    fd.append('action', 'packageOrder');
+                    fd.append('package_id', btn.getAttribute('data-id'));
+                    fd.append('pay_type', pay);
+                    fetch('/user/api', {method:'POST', body:fd}).then(function(r){return r.json()}).then(function(d){
+                        if(d.code === 1){
+                            if(d.msg && d.url){ layer.msg(d.msg, {icon:1}); setTimeout(function(){ location.href = d.url; }, 1200); }
+                            else { location.href = d.url; }
+                        }
+                        else { layer.msg(d.msg, {icon:2}); if(d.url){ setTimeout(function(){location.href=d.url;}, 800); } }
+                    });
+                }
+            });
+        });
+    });
+})();
+</script>
